@@ -141,3 +141,19 @@ export async function fetchBanners(): Promise<BannerModel[]> {
   );
   return BannerModel.fromJsonList(res.data ?? []);
 }
+
+export async function fetchFeaturedProducts(): Promise<ProductModel[]> {
+  const res = await api.get<{ success: boolean; data: ProductApiPayload[] }>(
+    API_ENDPOINTS.catalog.featured,
+    { next: { revalidate: 60 } }
+  );
+  return ProductModel.fromJsonList(res.data ?? []);
+}
+
+export async function fetchBestSellingProducts(): Promise<ProductModel[]> {
+  const res = await api.get<{ success: boolean; data: ProductApiPayload[] }>(
+    API_ENDPOINTS.catalog.bestSelling,
+    { next: { revalidate: 60 } }
+  );
+  return ProductModel.fromJsonList(res.data ?? []);
+}

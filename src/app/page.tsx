@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import {
   fetchBanners,
+  fetchBestSellingProducts,
   fetchCategories,
+  fetchFeaturedProducts,
   fetchHomeBundle,
 } from "@/services/api/catalog";
 import { ROUTES } from "@/lib/constants";
@@ -19,12 +21,19 @@ async function HomeContentSection() {
   let featured: ProductDto[] = [];
   let bestSelling: ProductDto[] = [];
 
-  const [bannersResult, categoriesResult, bundleResult] =
-    await Promise.allSettled([
-      fetchBanners(),
-      fetchCategories(),
-      fetchHomeBundle(),
-    ]);
+  const [
+    bannersResult,
+    categoriesResult,
+    featuredResult,
+    bestSellingResult,
+    bundleResult,
+  ] = await Promise.allSettled([
+    fetchBanners(),
+    fetchCategories(),
+    fetchFeaturedProducts(),
+    fetchBestSellingProducts(),
+    fetchHomeBundle(),
+  ]);
 
   if (bannersResult.status === "fulfilled" && bannersResult.value.length > 0) {
     bannerDtos = bannersResult.value.map((b) => b.toDto());
@@ -37,6 +46,17 @@ async function HomeContentSection() {
     categoryDtos = categoriesResult.value.map((c) => c.toDto());
   }
 
+  if (featuredResult.status === "fulfilled" && featuredResult.value.length > 0) {
+    featured = featuredResult.value.map((p) => p.toDto());
+  }
+
+  if (
+    bestSellingResult.status === "fulfilled" &&
+    bestSellingResult.value.length > 0
+  ) {
+    bestSelling = bestSellingResult.value.map((p) => p.toDto());
+  }
+
   if (bundleResult.status === "fulfilled") {
     const bundle = bundleResult.value;
     if (bannerDtos.length === 0 && bundle.banners.length > 0) {
@@ -45,9 +65,18 @@ async function HomeContentSection() {
     if (categoryDtos.length === 0 && bundle.categories.length > 0) {
       categoryDtos = bundle.categories.map((c) => c.toDto());
     }
-    featured = bundle.featured.map((p) => p.toDto());
-    bestSelling = bundle.bestSelling.map((p) => p.toDto());
+    if (featured.length === 0 && bundle.featured.length > 0) {
+      featured = bundle.featured.map((p) => p.toDto());
+    }
+    if (bestSelling.length === 0 && bundle.bestSelling.length > 0) {
+      bestSelling = bundle.bestSelling.map((p) => p.toDto());
+    }
   }
+
+  const medicinesCategory = categoryDtos.find((c) =>
+    /medicine/i.test(c.name)
+  );
+  const medicinesHref = medicinesCategory ? medicinesCategory.href : ROUTES.products;
 
   return (
     <>
@@ -75,18 +104,18 @@ async function HomeContentSection() {
           {featured.length > 0 && (
             <section>
               <div className="mb-5 flex items-center justify-between">
-                <h2 className="text-xl font-extrabold text-[#111827]">
-                  Featured Medicines
+                <h2 className="text-xl font-extrabold text-[#111827] sm:text-2xl">
+                  Featured Products
                 </h2>
                 <Link
-                  href={ROUTES.products}
-                  className="text-sm font-semibold text-[#186139] hover:underline"
+                  href={medicinesHref}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#186139] px-4 py-1.5 text-xs font-semibold text-[#186139] transition hover:bg-[#186139] hover:text-white sm:text-sm"
                 >
-                  See All
+                  View All
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {featured.slice(0, 8).map((product) => (
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {featured.slice(0, 10).map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
@@ -96,18 +125,18 @@ async function HomeContentSection() {
           {bestSelling.length > 0 && (
             <section>
               <div className="mb-5 flex items-center justify-between">
-                <h2 className="text-xl font-extrabold text-[#111827]">
-                  Best Selling
+                <h2 className="text-xl font-extrabold text-[#111827] sm:text-2xl">
+                  Best Selling Products
                 </h2>
                 <Link
-                  href={ROUTES.products}
-                  className="text-sm font-semibold text-[#186139] hover:underline"
+                  href={medicinesHref}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#186139] px-4 py-1.5 text-xs font-semibold text-[#186139] transition hover:bg-[#186139] hover:text-white sm:text-sm"
                 >
-                  Browse Catalog
+                  View All
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {bestSelling.slice(0, 8).map((product) => (
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {bestSelling.slice(0, 10).map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>

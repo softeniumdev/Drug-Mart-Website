@@ -18,6 +18,8 @@ export const API_ENDPOINTS = {
     banners: "/banners",
     homeBundle: "/products/home-bundle",
     products: "/products",
+    featured: "/products/featured",
+    bestSelling: "/products/best-selling",
     productById: (id: string) => `/products/${encodeURIComponent(id)}`,
     categories: "/categories",
     brands: "/brands",
