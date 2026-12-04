@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Grid2x2, Heart, ShoppingCart, Check, Loader2 } from "lucide-react";
+import {
+  Grid2x2,
+  Heart,
+  ShoppingCart,
+  Check,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import {
   productDtoToCartProduct,
   type ProductDto,
@@ -19,19 +27,55 @@ import { ROUTES } from "@/lib/constants";
 interface CategoryProductsViewProps {
   initialProducts: ProductDto[];
   initialTotal: number;
-  initialHasMore: boolean;
+  initialTotalPages: number;
   activeCategory?: CategoryDto | null;
   categoryId?: string;
   brandId?: string;
   initialSearch?: string;
 }
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 20;
+
+function buildPaginationItems(
+  currentPage: number,
+  totalPages: number
+): Array<number | "ellipsis"> {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const items: Array<number | "ellipsis"> = [1];
+
+  if (currentPage > 4) {
+    items.push("ellipsis");
+  }
+
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(totalPages - 1, currentPage + 1);
+
+  for (let p = start; p <= end; p++) {
+    items.push(p);
+  }
+
+  // Ensure first 5 pages look clean when near start (1 2 3 4 5 ... N)
+  if (currentPage <= 3) {
+    for (let p = end + 1; p <= Math.min(5, totalPages - 1); p++) {
+      items.push(p);
+    }
+  }
+
+  if (currentPage < totalPages - 3) {
+    items.push("ellipsis");
+  }
+
+  items.push(totalPages);
+  return items;
+}
 
 export function CategoryProductsView({
   initialProducts,
   initialTotal,
-  initialHasMore,
+  initialTotalPages,
   activeCategory,
   categoryId = "",
   brandId = "",
@@ -41,15 +85,16 @@ export function CategoryProductsView({
   const [products, setProducts] = useState<ProductDto[]>(initialProducts);
   const [totalCount, setTotalCount] = useState<number>(initialTotal);
   const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(initialHasMore);
-  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const [totalPages, setTotalPages] = useState<number>(
+    Math.max(1, initialTotalPages)
+  );
+  const [isLoadingPage, setIsLoadingPage] = useState<boolean>(false);
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [onlyInStock, setOnlyInStock] = useState(false);
 
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const isFirstRender = useRef(true);
 
   const items = useCartStore((s) => s.items);
@@ -58,17 +103,23 @@ export function CategoryProductsView({
   const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
 
-  // Reset state if route query changes (e.g., switching from one category to another)
   useEffect(() => {
     setProducts(initialProducts);
     setTotalCount(initialTotal);
-    setHasMore(initialHasMore);
+    setTotalPages(Math.max(1, initialTotalPages));
     setPage(1);
     setSearchQuery(initialSearch);
     isFirstRender.current = true;
-  }, [initialProducts, initialTotal, initialHasMore, initialSearch, categoryId, brandId]);
+  }, [
+    initialProducts,
+    initialTotal,
+    initialTotalPages,
+    initialSearch,
+    categoryId,
+    brandId,
+  ]);
 
-  // Debounced backend search across all pages in the category
+  // Debounced backend search across all products
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -88,9 +139,9 @@ export function CategoryProductsView({
         setProducts(res.products.map((p) => p.toDto()));
         setTotalCount(res.total);
         setPage(res.page);
-        setHasMore(res.hasMore);
+        setTotalPages(Math.max(1, res.totalPages));
       } catch {
-        // Keep current products on transient network error
+        // Keep current products on transient error
       } finally {
         setIsSearching(false);
       }
@@ -99,62 +150,49 @@ export function CategoryProductsView({
     return () => window.clearTimeout(timer);
   }, [searchQuery, categoryId, brandId]);
 
-  const loadMore = useCallback(async () => {
-    if (isLoadingMore || isSearching || !hasMore) return;
-    setIsLoadingMore(true);
-    try {
-      const nextPage = page + 1;
-      const res = await fetchProductsPaginated({
-        category: categoryId || undefined,
-        brand: brandId || undefined,
-        search: searchQuery.trim() || undefined,
-        page: nextPage,
-        limit: PAGE_SIZE,
-      });
-      const nextDtos = res.products.map((p) => p.toDto());
-      setProducts((prev) => {
-        const seen = new Set(prev.map((item) => item.id));
-        const merged = [...prev];
-        for (const item of nextDtos) {
-          if (!seen.has(item.id)) {
-            seen.add(item.id);
-            merged.push(item);
-          }
-        }
-        return merged;
-      });
-      setTotalCount(res.total);
-      setPage(nextPage);
-      setHasMore(res.hasMore);
-    } catch {
-      // Allow retry via button or scroll
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [isLoadingMore, isSearching, hasMore, page, categoryId, brandId, searchQuery]);
+  const goToPage = useCallback(
+    async (targetPage: number) => {
+      if (
+        isLoadingPage ||
+        targetPage < 1 ||
+        targetPage > totalPages ||
+        targetPage === page
+      ) {
+        return;
+      }
 
-  // Infinite scroll observer
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          loadMore();
-        }
-      },
-      { rootMargin: "320px" }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasMore, loadMore]);
+      setIsLoadingPage(true);
+      try {
+        const res = await fetchProductsPaginated({
+          category: categoryId || undefined,
+          brand: brandId || undefined,
+          search: searchQuery.trim() || undefined,
+          page: targetPage,
+          limit: PAGE_SIZE,
+        });
+        setProducts(res.products.map((p) => p.toDto()));
+        setTotalCount(res.total);
+        setPage(targetPage);
+        setTotalPages(Math.max(1, res.totalPages));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch {
+        // Keep current page on error
+      } finally {
+        setIsLoadingPage(false);
+      }
+    },
+    [isLoadingPage, totalPages, page, categoryId, brandId, searchQuery]
+  );
 
   const visibleProducts = useMemo(() => {
     if (!onlyInStock) return products;
     return products.filter((p) => p.inStock);
   }, [products, onlyInStock]);
+
+  const paginationItems = useMemo(
+    () => buildPaginationItems(page, totalPages),
+    [page, totalPages]
+  );
 
   const title =
     activeCategory?.name ||
@@ -163,7 +201,7 @@ export function CategoryProductsView({
   return (
     <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-10">
       <div className="mx-auto w-full max-w-7xl space-y-6">
-        {/* Top Header Row matching Mobile App */}
+        {/* Top Header Row */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -237,14 +275,23 @@ export function CategoryProductsView({
               placeholder={`Search in ${title}...`}
               className="w-full rounded-full border border-[#E7E7E7] bg-white py-3 pl-11 pr-10 text-sm text-[#212121] shadow-xs outline-none placeholder:text-[#767A7D] focus:border-[#186139]"
             />
-            {isSearching && (
+            {(isSearching || isLoadingPage) && (
               <Loader2 className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#186139]" />
             )}
           </div>
         </div>
 
         {/* Products Grid or List */}
-        {visibleProducts.length === 0 && !isSearching ? (
+        {isLoadingPage ? (
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+              <div
+                key={i}
+                className="h-64 animate-pulse rounded-[24px] bg-white"
+              />
+            ))}
+          </div>
+        ) : visibleProducts.length === 0 && !isSearching ? (
           <div className="rounded-3xl bg-white p-12 text-center shadow-xs">
             <p className="text-base font-bold text-[#212121]">
               No products found in {title}
@@ -277,7 +324,6 @@ export function CategoryProductsView({
                   href={product.href}
                   className="flex h-36 overflow-hidden rounded-2xl bg-white shadow-[0_4px_10px_rgba(0,0,0,0.03)] transition hover:ring-1 hover:ring-[#186139]/30"
                 >
-                  {/* Left Image */}
                   <div className="relative flex w-36 shrink-0 items-center justify-center bg-[#F9F9F9] p-3 sm:w-44">
                     {product.resolvedImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -312,7 +358,6 @@ export function CategoryProductsView({
                     </button>
                   </div>
 
-                  {/* Right Info */}
                   <div className="flex flex-1 flex-col justify-between p-3.5">
                     <div>
                       <h3 className="line-clamp-2 text-sm font-bold text-[#1A1C1E]">
@@ -365,30 +410,58 @@ export function CategoryProductsView({
           </div>
         )}
 
-        {/* Infinite Scroll Sentinel + Load More Button */}
-        {hasMore && (
-          <div
-            ref={sentinelRef}
-            className="flex flex-col items-center justify-center gap-3 py-6"
+        {/* Standard Numbered Pagination Bar (< 1 2 3 ... N >) */}
+        {totalPages > 1 && (
+          <nav
+            aria-label="Product Pagination"
+            className="flex items-center justify-center gap-1.5 py-4 sm:gap-2"
           >
             <button
               type="button"
-              onClick={loadMore}
-              disabled={isLoadingMore}
-              className="inline-flex items-center gap-2 rounded-full border border-[#186139] bg-white px-6 py-2.5 text-sm font-semibold text-[#186139] transition hover:bg-[#186139] hover:text-white disabled:opacity-60"
+              onClick={() => goToPage(page - 1)}
+              disabled={page <= 1 || isLoadingPage}
+              aria-label="Previous page"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#212121] transition hover:border-[#186139] hover:text-[#186139] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
             >
-              {isLoadingMore ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Loading more products...</span>
-                </>
-              ) : (
-                <span>
-                  Load More ({products.length} of {totalCount})
-                </span>
-              )}
+              <ChevronLeft className="h-4 w-4" />
             </button>
-          </div>
+
+            {paginationItems.map((item, idx) =>
+              item === "ellipsis" ? (
+                <span
+                  key={`ellipsis-${idx}`}
+                  className="px-1.5 text-sm font-semibold text-[#767A7D]"
+                >
+                  ...
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => goToPage(item)}
+                  disabled={isLoadingPage}
+                  aria-current={item === page ? "page" : undefined}
+                  className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-xs font-bold transition sm:h-10 sm:min-w-10 sm:text-sm ${
+                    item === page
+                      ? "border-2 border-[#186139] bg-white text-[#186139]"
+                      : "border-[#E5E7EB] bg-white text-[#212121] hover:border-[#186139]/60"
+                  }`}
+                >
+                  {item}
+                </button>
+              )
+            )}
+
+            <button
+              type="button"
+              onClick={() => goToPage(page + 1)}
+              disabled={page >= totalPages || isLoadingPage}
+              aria-label="Next page"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#212121] transition hover:border-[#186139] hover:text-[#186139] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </nav>
         )}
       </div>
     </div>

@@ -21,5 +21,6 @@
   "19": "category-products-view.tsx",
   "20": "ProductModel",
   "21": "orders.ts",
-  "22": "catalog.ts"
+  "22": "catalog.ts",
+  "23": "client.ts"
 }

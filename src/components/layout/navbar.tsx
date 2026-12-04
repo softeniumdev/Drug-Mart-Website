@@ -27,7 +27,6 @@ import type { CategoryModel } from "@/models/category.model";
 
 const NAV_ITEMS = [
   { label: "Home", href: ROUTES.home, icon: "/icons/home.svg" },
-  { label: "About Us", href: ROUTES.about, icon: "/icons/info.svg" },
   { label: "Offers", href: ROUTES.offers, icon: "/icons/offers.svg" },
   {
     label: "Prescription Order",
@@ -36,7 +35,6 @@ const NAV_ITEMS = [
   },
   { label: "Orders", href: ROUTES.orders, icon: "/icons/orders.svg" },
   { label: "Profile", href: ROUTES.profile, icon: "/icons/user.svg" },
-  { label: "Contact", href: ROUTES.contact, icon: "/icons/contact.svg" },
 ] as const;
 
 export function Navbar() {

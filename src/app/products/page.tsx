@@ -29,7 +29,7 @@ async function ProductsContent({
       search: search || undefined,
       brand: brand || undefined,
       page: 1,
-      limit: 24,
+      limit: 20,
     }),
     fetchCategories(),
   ]);
@@ -40,8 +40,10 @@ async function ProductsContent({
       : [];
   const initialTotal =
     productsResult.status === "fulfilled" ? productsResult.value.total : 0;
-  const initialHasMore =
-    productsResult.status === "fulfilled" ? productsResult.value.hasMore : false;
+  const initialTotalPages =
+    productsResult.status === "fulfilled"
+      ? productsResult.value.totalPages
+      : 1;
 
   const categories =
     categoriesResult.status === "fulfilled"
@@ -56,7 +58,7 @@ async function ProductsContent({
     <CategoryProductsView
       initialProducts={initialProducts}
       initialTotal={initialTotal}
-      initialHasMore={initialHasMore}
+      initialTotalPages={initialTotalPages}
       activeCategory={activeCategory}
       categoryId={categoryId}
       brandId={brand}

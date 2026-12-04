@@ -59,19 +59,13 @@ async function HomeContentSection() {
         <div className="w-full space-y-10 bg-white px-4 py-8 sm:px-6 lg:px-10">
           {categoryDtos.length > 0 && (
             <section>
-              <div className="mb-5 flex items-center justify-between">
+              <div className="mb-5">
                 <h2 className="text-xl font-extrabold text-[#111827] sm:text-2xl">
                   Shop by Category
                 </h2>
-                <Link
-                  href={ROUTES.categories}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#186139] px-4 py-1.5 text-xs font-semibold text-[#186139] transition hover:bg-[#186139] hover:text-white sm:text-sm"
-                >
-                  View All
-                </Link>
               </div>
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-                {categoryDtos.slice(0, 8).map((cat) => (
+                {categoryDtos.map((cat) => (
                   <CategoryCard key={cat.id} category={cat} />
                 ))}
               </div>
