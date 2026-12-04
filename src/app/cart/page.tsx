@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/cart-store";
-import { validateCoupon } from "@/services/api/orders";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
 
@@ -14,50 +12,17 @@ export default function CartPage() {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  const [couponCode, setCouponCode] = useState("");
-  const [discountAmount, setDiscountAmount] = useState(0);
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [couponMessage, setCouponMessage] = useState<string | null>(null);
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
-
   const totalItemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
     0
   );
   const deliveryFee = 0;
-  const totalAmount = Math.max(0, subtotal - discountAmount + deliveryFee);
-
-  async function handleApplyCoupon(e: React.FormEvent) {
-    e.preventDefault();
-    const code = couponCode.trim();
-    if (!code) return;
-
-    setIsValidatingCoupon(true);
-    setCouponError(null);
-    setCouponMessage(null);
-    try {
-      const res = await validateCoupon(code, subtotal);
-      if (res.success) {
-        setDiscountAmount(Number(res.discount_amount ?? 0));
-        setAppliedCoupon(code.toUpperCase());
-        setCouponMessage(res.message || "Coupon applied successfully!");
-      } else {
-        setCouponError(res.message || "Invalid coupon code.");
-      }
-    } catch (err) {
-      setCouponError(
-        err instanceof Error ? err.message : "Could not validate coupon."
-      );
-    } finally {
-      setIsValidatingCoupon(false);
-    }
-  }
+  const totalAmount = subtotal + deliveryFee;
 
   return (
     <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-4xl space-y-6">
         {/* Top Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -112,9 +77,9 @@ export default function CartPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left Column: Cart Item Cards (matching Mobile CartItemCard) */}
-            <div className="space-y-3.5 lg:col-span-7">
+          <div className="space-y-6">
+            {/* Cart Item Cards */}
+            <div className="space-y-3.5">
               {items.map((item) => (
                 <div
                   key={item.cartKey}
@@ -214,100 +179,55 @@ export default function CartPage() {
               ))}
             </div>
 
-            {/* Right Column: Coupon + Order Summary (matching Mobile CartOrderSummaryCard) */}
-            <div className="space-y-4 lg:col-span-5">
-              {/* Coupon Card */}
-              <form
-                onSubmit={handleApplyCoupon}
-                className="rounded-[18px] border border-[#F4F4F4] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)]"
-              >
-                <p className="mb-2.5 text-sm font-semibold text-[#1B1A1F]">
-                  Apply Coupon Code
-                </p>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="Enter promo code"
-                    className="flex-1 rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#212121] outline-none focus:border-[#186139]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isValidatingCoupon || !couponCode.trim()}
-                    className="rounded-xl bg-[#186139] px-4 py-2 text-xs font-bold text-white transition hover:opacity-95 disabled:opacity-50 sm:text-sm"
-                  >
-                    {isValidatingCoupon ? "Checking..." : "Apply"}
-                  </button>
-                </div>
-                {couponMessage && (
-                  <p className="mt-2 text-xs font-semibold text-[#186139]">
-                    {couponMessage}
-                  </p>
-                )}
-                {couponError && (
-                  <p className="mt-2 text-xs font-semibold text-[#D32F2F]">
-                    {couponError}
-                  </p>
-                )}
-              </form>
-
-              {/* Order Summary Card */}
-              <div className="rounded-[18px] border border-[#F4F4F4] bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
-                <h2 className="text-base font-semibold text-[#1B1A1F]">
+            {/* Order Summary Card directly below products */}
+            <div className="overflow-hidden rounded-[22px] border border-[#E7EFE6] bg-white shadow-[0_4px_16px_rgba(24,97,57,0.06)]">
+              <div className="flex items-center justify-between border-b border-[#F2F5F2] bg-[#F4FAF3] px-6 py-4">
+                <h2 className="text-base font-bold text-[#1B1A1F]">
                   Order Summary
                 </h2>
+                <span className="rounded-full bg-[#EBF9E6] px-3 py-1 text-xs font-bold text-[#186139]">
+                  {totalItemsCount} {totalItemsCount === 1 ? "Item" : "Items"}
+                </span>
+              </div>
 
-                <div className="mt-4 space-y-3 text-sm">
-                  <div className="flex items-center justify-between text-[#747272]">
-                    <span>Subtotal ({totalItemsCount} items)</span>
-                    <span className="font-semibold text-[#212121]">
-                      {formatPKR(subtotal)}
+              <div className="space-y-3.5 p-6 text-sm">
+                <div className="flex items-center justify-between text-[#666666]">
+                  <span>Subtotal</span>
+                  <span className="font-semibold text-[#212121]">
+                    {formatPKR(subtotal)}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-[#666666]">
+                  <div className="flex items-center gap-2">
+                    <span>Delivery Fee</span>
+                    <span className="rounded-md bg-[#EBF9E6] px-2 py-0.5 text-[10px] font-bold text-[#186139]">
+                      FREE
                     </span>
                   </div>
+                  <span className="font-semibold text-[#186139]">Rs. 0</span>
+                </div>
 
-                  <div className="flex items-center justify-between text-[#747272]">
-                    <div className="flex items-center gap-2">
-                      <span>Delivery Fee</span>
-                      <span className="rounded-md bg-[#EBF9E6] px-2 py-0.5 text-[10px] font-bold text-[#186139]">
-                        FREE
-                      </span>
-                    </div>
-                    <span className="font-semibold text-[#186139]">Rs. 0</span>
-                  </div>
-
-                  {discountAmount > 0 && (
-                    <div className="flex items-center justify-between text-[#186139]">
-                      <span>Discount ({appliedCoupon})</span>
-                      <span className="font-semibold">
-                        − {formatPKR(discountAmount)}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="border-t border-[#F0F0F0] pt-3 flex items-center justify-between">
-                    <span className="text-base font-bold text-[#1B1A1F]">
-                      Total
-                    </span>
-                    <span
-                      className="text-xl font-extrabold"
+                <div className="flex flex-col gap-4 border-t border-dashed border-[#E5E7EB] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-medium text-[#767A7D]">
+                      Total Payable
+                    </p>
+                    <p
+                      className="text-2xl font-extrabold"
                       style={{ color: BRAND_COLORS.primaryGreen }}
                     >
                       {formatPKR(totalAmount)}
-                    </span>
+                    </p>
                   </div>
-                </div>
 
-                <Link
-                  href={
-                    appliedCoupon
-                      ? `${ROUTES.checkout}?coupon=${encodeURIComponent(appliedCoupon)}`
-                      : ROUTES.checkout
-                  }
-                  className="mt-5 flex w-full items-center justify-center rounded-full bg-[#186139] py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95"
-                >
-                  Proceed to Checkout
-                </Link>
+                  <Link
+                    href={ROUTES.checkout}
+                    className="inline-flex items-center justify-center rounded-full bg-[#186139] px-8 py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95"
+                  >
+                    Proceed to Checkout →
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

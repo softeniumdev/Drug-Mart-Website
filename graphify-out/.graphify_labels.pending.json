@@ -2,10 +2,9 @@
   "0": "package.json",
   "1": "compilerOptions",
   "2": "project.yml",
-  "3": "CategoryModel",
-  "4": "category-products-view.tsx",
+  "3": "login/page.tsx",
+  "4": "navbar.tsx",
   "5": "orders.ts",
-  "6": "catalog.ts",
   "7": "README.md",
   "8": "AGENTS.md",
   "9": "Changelog",
@@ -18,7 +17,8 @@
   "16": "api_contract.md",
   "17": "architecture.md",
   "18": ".serena/README.md",
-  "19": "navbar.tsx",
+  "19": "category-products-view.tsx",
   "20": "ProductModel",
-  "21": "orders.ts"
+  "21": "orders.ts",
+  "22": "catalog.ts"
 }

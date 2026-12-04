@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   fetchMyPrescriptions,
@@ -32,8 +31,7 @@ export default function PrescriptionsPage() {
   const [history, setHistory] = useState<PrescriptionDto[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
-  const cameraInputRef = useRef<HTMLInputElement | null>(null);
-  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadHistory = useCallback(async () => {
     if (!token) return;
@@ -169,6 +167,20 @@ export default function PrescriptionsPage() {
 
         {activeTab === "upload" ? (
           <form onSubmit={handleSubmit} className="space-y-6">
+            {!token && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#186139]/25 bg-[#EBF9E6] px-4 py-3 text-sm text-[#186139]">
+                <span className="font-semibold">
+                  Please login to submit your prescription to a pharmacy branch.
+                </span>
+                <Link
+                  href={`${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.prescriptions)}`}
+                  className="rounded-full bg-[#186139] px-4 py-1.5 text-xs font-bold text-white"
+                >
+                  Login
+                </Link>
+              </div>
+            )}
+
             {/* Hero Image (matching Mobile kVerifiedPrescriptionHero) */}
             <div className="flex justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -179,81 +191,48 @@ export default function PrescriptionsPage() {
               />
             </div>
 
-            {!token && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#186139]/25 bg-[#EBF9E6] px-4 py-3 text-sm text-[#186139]">
-                <span className="font-semibold">
-                  Please login to submit your prescription to a pharmacy branch.
-                </span>
-                <Link
-                  href={ROUTES.login}
-                  className="rounded-full bg-[#186139] px-4 py-1.5 text-xs font-bold text-white"
-                >
-                  Login
-                </Link>
-              </div>
-            )}
-
-            {/* Upload Prescription Option Cards (Camera + Gallery matching Mobile) */}
+            {/* Single Upload File Card (Multiple Selection up to 5) */}
             <div>
               <h2 className="mb-3 text-sm font-semibold text-[#1B1A1F] sm:text-base">
                 Upload Prescription
               </h2>
-              <div className="grid grid-cols-2 gap-3.5">
-                {/* Camera Card (Primary Green) */}
-                <button
-                  type="button"
-                  onClick={() => cameraInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center rounded-[20px] bg-[#186139] p-5 text-center text-white shadow-sm transition hover:opacity-95 active:scale-[0.99]"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15">
-                    <Camera className="h-6 w-6 text-white" />
-                  </div>
-                  <span className="mt-3 text-sm font-bold sm:text-base">
-                    Camera
-                  </span>
-                  <span className="mt-0.5 text-xs text-white/80">
-                    Take a photo
-                  </span>
-                </button>
-                <input
-                  ref={cameraInputRef}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={(e) => handleFilesAdded(e.target.files)}
-                />
-
-                {/* Gallery Card (White) */}
-                <button
-                  type="button"
-                  onClick={() => galleryInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center rounded-[20px] border border-[#EDEDED] bg-white p-5 text-center text-[#1B1A1F] shadow-xs transition hover:border-[#186139]/40 active:scale-[0.99]"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EBF9E6]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/icons/upload-gallery.svg"
-                      alt=""
-                      className="h-6 w-6"
-                    />
-                  </div>
-                  <span className="mt-3 text-sm font-bold sm:text-base">
-                    Gallery
-                  </span>
-                  <span className="mt-0.5 text-xs text-[#767A7D]">
-                    Choose from gallery
-                  </span>
-                </button>
-                <input
-                  ref={galleryInputRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => handleFilesAdded(e.target.files)}
-                />
-              </div>
+              <button
+                type="button"
+                disabled={selectedFiles.length >= 5}
+                onClick={() => fileInputRef.current?.click()}
+                className="flex w-full flex-col items-center justify-center rounded-[20px] border border-dashed border-[#186139]/40 bg-white p-6 text-center text-[#1B1A1F] shadow-xs transition hover:border-[#186139] hover:bg-[#EBF9E6]/35 active:scale-[0.99] disabled:cursor-not-allowed disabled:border-[#D1D5DB] disabled:bg-[#F3F4F6] disabled:opacity-60 disabled:hover:bg-[#F3F4F6]"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EBF9E6]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/icons/upload-gallery.svg"
+                    alt=""
+                    className="h-6 w-6"
+                  />
+                </div>
+                <span className="mt-3 text-sm font-bold sm:text-base">
+                  {selectedFiles.length >= 5
+                    ? "Maximum 5 Files Selected"
+                    : "Upload File"}
+                </span>
+                <span className="mt-0.5 text-xs text-[#767A7D]">
+                  {selectedFiles.length >= 5
+                    ? "Remove an image below to upload another"
+                    : "Select one or multiple prescription images (up to 5 files)"}
+                </span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                disabled={selectedFiles.length >= 5}
+                className="hidden"
+                onChange={(e) => {
+                  handleFilesAdded(e.target.files);
+                  e.target.value = "";
+                }}
+              />
             </div>
 
             {/* Uploaded Images (x/5) */}

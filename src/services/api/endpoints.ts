@@ -6,7 +6,11 @@ export const API_ENDPOINTS = {
   auth: {
     login: "/auth/login",
     signup: "/auth/signup",
+    googleAuth: "/auth/google-auth",
+    appleAuth: "/auth/apple-auth",
+    forgotPassword: "/auth/forgot-password",
     me: "/auth/me",
+    profile: "/auth/profile",
     logout: "/auth/logout",
     deleteAccount: "/auth/account",
   },
@@ -29,5 +33,11 @@ export const API_ENDPOINTS = {
   prescriptions: {
     upload: "/prescriptions",
     myPrescriptions: "/prescriptions/my-prescriptions",
+  },
+  addresses: {
+    list: "/user/addresses",
+    create: "/user/addresses",
+    setDefault: (id: string) => `/user/addresses/${encodeURIComponent(id)}/default`,
+    delete: (id: string) => `/user/addresses/${encodeURIComponent(id)}`,
   },
 } as const;

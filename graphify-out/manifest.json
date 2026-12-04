@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1796382626.8008866,
-    "seen": 1796382984.640102,
-    "ast_hash": "73a75a976582dc378740d6d1e48af1e5",
+    "mtime": 1796402947.1587396,
+    "seen": 1796403001.669947,
+    "ast_hash": "29c3538786607f5c0bf1bbeedcd6760a",
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/navbar.tsx": {
-    "mtime": 1796392305.0561159,
-    "seen": 1796392338.3711438,
-    "ast_hash": "70d03a3f9801e8ed2287bbd3555a6cbc",
+    "mtime": 1796402675.0186157,
+    "seen": 1796402692.7744849,
+    "ast_hash": "d1731af63e6216ea394987e889e52b1c",
     "semantic_hash": ""
   },
   "src/components/ui/product-card.tsx": {
@@ -162,15 +162,15 @@
     "semantic_hash": ""
   },
   "src/lib/constants.ts": {
-    "mtime": 1796390148.0406027,
-    "seen": 1796390195.786616,
-    "ast_hash": "0a2d725bd9d9f101348b34aba975f333",
+    "mtime": 1796401773.1555305,
+    "seen": 1796401822.3348439,
+    "ast_hash": "1e708860cdf20155f1e5159fa5d2081c",
     "semantic_hash": ""
   },
   "src/services/api/auth.ts": {
-    "mtime": 1796391783.9354799,
-    "seen": 1796391835.274734,
-    "ast_hash": "7defc582e312ec158a86740e9d0bd0cb",
+    "mtime": 1796398624.975526,
+    "seen": 1796398691.87453,
+    "ast_hash": "4164734a597cd46775ca32ecb966994b",
     "semantic_hash": ""
   },
   "src/services/api/catalog.ts": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/types/index.ts": {
-    "mtime": 1796382666.3976302,
-    "seen": 1796382984.640116,
-    "ast_hash": "da11dc5cb62c4b550854089e8fbd251d",
+    "mtime": 1796398685.280423,
+    "seen": 1796398691.874537,
+    "ast_hash": "8a0db6610cedd55e188ac92897f863e6",
     "semantic_hash": ""
   },
   "public/images/drug-mart-logo.png": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "src/services/api/endpoints.ts": {
-    "mtime": 1796391773.2468715,
-    "seen": 1796391835.2747362,
-    "ast_hash": "7319c516d79c575dfe9a7db3affea36a",
+    "mtime": 1796402596.9289756,
+    "seen": 1796402692.774501,
+    "ast_hash": "204fda7c3cd1119062aeb5eb8357525b",
     "semantic_hash": ""
   },
   "src/app/categories/page.tsx": {
@@ -402,15 +402,15 @@
     "semantic_hash": ""
   },
   "src/app/cart/page.tsx": {
-    "mtime": 1796395766.2218013,
-    "seen": 1796395822.972907,
-    "ast_hash": "5bea0ccefbc54125d92eb537728abc87",
+    "mtime": 1796396414.4919071,
+    "seen": 1796396426.913475,
+    "ast_hash": "c845d8dbca24e531dc5255fcae79abe7",
     "semantic_hash": ""
   },
   "src/app/checkout/page.tsx": {
-    "mtime": 1796395766.294777,
-    "seen": 1796395822.9729102,
-    "ast_hash": "dee328f7446f66ecab1d0d554be705dc",
+    "mtime": 1796402675.0616074,
+    "seen": 1796402692.7744708,
+    "ast_hash": "b938605124f82d285eba0447022b9041",
     "semantic_hash": ""
   },
   "src/app/orders/page.tsx": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "src/app/prescriptions/page.tsx": {
-    "mtime": 1796395806.6825569,
-    "seen": 1796395822.9729128,
-    "ast_hash": "a2ea4a6fc367734bd765ca66b9ff6ccd",
+    "mtime": 1796396966.8696415,
+    "seen": 1796396985.416019,
+    "ast_hash": "6dc009d4a19ed017441d5e8c815f8deb",
     "semantic_hash": ""
   },
   "src/models/order.model.ts": {
@@ -507,6 +507,108 @@
     "mtime": 1796395705.3944542,
     "seen": 1796395822.972977,
     "ast_hash": "0ece1eb483c7411cc89e860362d7720f",
+    "semantic_hash": ""
+  },
+  "src/app/login/page.tsx": {
+    "mtime": 1796399154.481357,
+    "seen": 1796399172.033731,
+    "ast_hash": "5a215f07592fcbfaebb9d4f0469893a3",
+    "semantic_hash": ""
+  },
+  "src/app/signup/page.tsx": {
+    "mtime": 1796399154.5587876,
+    "seen": 1796399172.033737,
+    "ast_hash": "5a754a0db1bb9ac9224e34ee00038f7d",
+    "semantic_hash": ""
+  },
+  "src/lib/firebase.ts": {
+    "mtime": 1796396923.365988,
+    "seen": 1796396985.416031,
+    "ast_hash": "edfc689a99d98622e138a32dc82f5042",
+    "semantic_hash": ""
+  },
+  "public/icons/apple-logo.svg": {
+    "mtime": 1796396879.619206,
+    "seen": 1796396985.416057,
+    "ast_hash": "b82b0af3aefaeb71724d18d66777aa41",
+    "semantic_hash": ""
+  },
+  "public/icons/eye-off.svg": {
+    "mtime": 1796396879.62484,
+    "seen": 1796396985.416066,
+    "ast_hash": "a3ddab0e59d5124af497180805e63b5a",
+    "semantic_hash": ""
+  },
+  "public/icons/eye.svg": {
+    "mtime": 1796396879.6217775,
+    "seen": 1796396985.4160671,
+    "ast_hash": "521d51603ee182ff75e17752bb9e8e02",
+    "semantic_hash": ""
+  },
+  "public/icons/google-logo.svg": {
+    "mtime": 1796396879.6169407,
+    "seen": 1796396985.416068,
+    "ast_hash": "5951978ec4c324141c99a41ab0d0739d",
+    "semantic_hash": ""
+  },
+  "public/icons/login-arrow.svg": {
+    "mtime": 1796396879.6269221,
+    "seen": 1796396985.416071,
+    "ast_hash": "443e6a19572ce1892f0237399c835422",
+    "semantic_hash": ""
+  },
+  "src/app/profile/page.tsx": {
+    "mtime": 1796398847.7939687,
+    "seen": 1796398865.9669251,
+    "ast_hash": "6d5bf6ca3103cc9ae8b5f7f64964b95f",
+    "semantic_hash": ""
+  },
+  "public/icons/edit-green.svg": {
+    "mtime": 1796398600.518327,
+    "seen": 1796398691.874561,
+    "ast_hash": "5c040312ef150f02a09e8170fde58113",
+    "semantic_hash": ""
+  },
+  "public/icons/profile-edit.svg": {
+    "mtime": 1796398600.521038,
+    "seen": 1796398691.8745751,
+    "ast_hash": "3e38c488f4441200c0634c54195215ec",
+    "semantic_hash": ""
+  },
+  "src/app/favorites/page.tsx": {
+    "mtime": 1796401773.1924791,
+    "seen": 1796401822.334826,
+    "ast_hash": "1d00b9901b979cebe4a83c8489425549",
+    "semantic_hash": ""
+  },
+  "src/stores/location-store.ts": {
+    "mtime": 1796403186.6389978,
+    "seen": 1796403216.882506,
+    "ast_hash": "820cb9cdc2302740f4af9c939948c00f",
+    "semantic_hash": ""
+  },
+  "src/components/layout/address-modal.tsx": {
+    "mtime": 1796403186.669869,
+    "seen": 1796403216.8824818,
+    "ast_hash": "e68923c59416a5a234a25d814be1b712",
+    "semantic_hash": ""
+  },
+  "src/models/address.model.ts": {
+    "mtime": 1796402596.904079,
+    "seen": 1796402692.774493,
+    "ast_hash": "594891c64f2eb0234858b71e56a92d80",
+    "semantic_hash": ""
+  },
+  "src/services/api/addresses.ts": {
+    "mtime": 1796402596.9591596,
+    "seen": 1796402692.774497,
+    "ast_hash": "b8325fd2f00ce01ece73a96292c7598e",
+    "semantic_hash": ""
+  },
+  "src/lib/google-maps.ts": {
+    "mtime": 1796402931.0565207,
+    "seen": 1796403001.669972,
+    "ast_hash": "a1b629a2c8ca724406b249411abab970",
     "semantic_hash": ""
   }
 }

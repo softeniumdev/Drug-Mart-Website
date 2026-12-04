@@ -64,6 +64,7 @@ export interface CartItem {
 
 export interface User {
   id: string;
+  user_code?: string;
   name: string;
   email: string;
   phone?: string | null;

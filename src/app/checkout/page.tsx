@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
+import { useLocationStore } from "@/stores/location-store";
 import { createOrder } from "@/services/api/orders";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
@@ -15,8 +16,15 @@ export default function CheckoutPage() {
   const clearCart = useCartStore((s) => s.clearCart);
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
+  const savedLocationAddress = useLocationStore((s) => s.address);
 
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(savedLocationAddress || "");
+
+  useEffect(() => {
+    if (savedLocationAddress && !address) {
+      setAddress(savedLocationAddress);
+    }
+  }, [savedLocationAddress, address]);
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("Cash on Delivery");
   const [isSubmitting, setIsSubmitting] = useState(false);
