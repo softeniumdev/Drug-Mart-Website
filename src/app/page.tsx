@@ -1,69 +1,140 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import Link from "next/link";
+import {
+  fetchBanners,
+  fetchCategories,
+  fetchHomeBundle,
+} from "@/services/api/catalog";
+import { ROUTES } from "@/lib/constants";
+import { ProductCard } from "@/components/ui/product-card";
+import { HomeBannerCarousel } from "@/components/home/home-banner-carousel";
+import { CategoryCard } from "@/components/home/category-card";
+import type { BannerDto } from "@/models/banner.model";
+import type { CategoryDto } from "@/models/category.model";
+import type { ProductDto } from "@/models/product.model";
 
-export default function Home() {
+async function HomeContentSection() {
+  let bannerDtos: BannerDto[] = [];
+  let categoryDtos: CategoryDto[] = [];
+  let featured: ProductDto[] = [];
+  let bestSelling: ProductDto[] = [];
+
+  const [bannersResult, categoriesResult, bundleResult] =
+    await Promise.allSettled([
+      fetchBanners(),
+      fetchCategories(),
+      fetchHomeBundle(),
+    ]);
+
+  if (bannersResult.status === "fulfilled" && bannersResult.value.length > 0) {
+    bannerDtos = bannersResult.value.map((b) => b.toDto());
+  }
+
+  if (
+    categoriesResult.status === "fulfilled" &&
+    categoriesResult.value.length > 0
+  ) {
+    categoryDtos = categoriesResult.value.map((c) => c.toDto());
+  }
+
+  if (bundleResult.status === "fulfilled") {
+    const bundle = bundleResult.value;
+    if (bannerDtos.length === 0 && bundle.banners.length > 0) {
+      bannerDtos = bundle.banners.map((b) => b.toDto());
+    }
+    if (categoryDtos.length === 0 && bundle.categories.length > 0) {
+      categoryDtos = bundle.categories.map((c) => c.toDto());
+    }
+    featured = bundle.featured.map((p) => p.toDto());
+    bestSelling = bundle.bestSelling.map((p) => p.toDto());
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <HomeBannerCarousel banners={bannerDtos} />
+
+      {(categoryDtos.length > 0 ||
+        featured.length > 0 ||
+        bestSelling.length > 0) && (
+        <div className="w-full space-y-10 bg-white px-4 py-8 sm:px-6 lg:px-10">
+          {categoryDtos.length > 0 && (
+            <section>
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-[#111827] sm:text-2xl">
+                  Shop by Category
+                </h2>
+                <Link
+                  href={ROUTES.categories}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#186139] px-4 py-1.5 text-xs font-semibold text-[#186139] transition hover:bg-[#186139] hover:text-white sm:text-sm"
+                >
+                  View All
+                </Link>
+              </div>
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+                {categoryDtos.slice(0, 8).map((cat) => (
+                  <CategoryCard key={cat.id} category={cat} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {featured.length > 0 && (
+            <section>
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-[#111827]">
+                  Featured Medicines
+                </h2>
+                <Link
+                  href={ROUTES.products}
+                  className="text-sm font-semibold text-[#186139] hover:underline"
+                >
+                  See All
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {featured.slice(0, 8).map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {bestSelling.length > 0 && (
+            <section>
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-[#111827]">
+                  Best Selling
+                </h2>
+                <Link
+                  href={ROUTES.products}
+                  className="text-sm font-semibold text-[#186139] hover:underline"
+                >
+                  Browse Catalog
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {bestSelling.slice(0, 8).map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      )}
+    </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <div className="min-h-screen w-full bg-white">
+      <Suspense
+        fallback={
+          <div className="h-[240px] w-full animate-pulse bg-[#E7F4E8] sm:h-[300px] md:h-[360px]" />
+        }
+      >
+        <HomeContentSection />
+      </Suspense>
     </div>
   );
 }

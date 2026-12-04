@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { Heart, ShoppingCart, Check } from "lucide-react";
+import {
+  productDtoToCartProduct,
+  type ProductDto,
+} from "@/models/product.model";
+import { useCartStore } from "@/stores/cart-store";
+import { useFavoritesStore } from "@/stores/favorites-store";
+import { BRAND_COLORS } from "@/lib/theme";
+
+interface ProductCardProps {
+  product: ProductDto;
+  showInStock?: boolean;
+}
+
+export function ProductCard({
+  product,
+  showInStock = true,
+}: ProductCardProps) {
+  const items = useCartStore((s) => s.items);
+  const addItem = useCartStore((s) => s.addItem);
+  const removeItem = useCartStore((s) => s.removeItem);
+
+  const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
+  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
+
+  const isFavorite = favoriteIds.includes(product.id);
+  const matchingCartItem = items.find((item) => item.productId === product.id);
+  const isInCart = Boolean(matchingCartItem);
+
+  function handleCartToggle(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!product.inStock) return;
+
+    if (matchingCartItem) {
+      removeItem(matchingCartItem.cartKey);
+    } else {
+      addItem(productDtoToCartProduct(product), { quantity: 1 });
+    }
+  }
+
+  function handleFavoriteToggle(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(product.id);
+  }
+
+  return (
+    <Link
+      href={product.href}
+      className="group flex flex-col rounded-[24px] border border-[#F1F1F3] bg-white p-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#186139]/30"
+    >
+      {/* Top Image Container with Badges */}
+      <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-[18px] bg-[#F6F7FA] p-2 sm:h-48">
+        {product.resolvedImageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.resolvedImageUrl}
+            alt={product.name}
+            className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          <span className="text-xs font-medium text-[#767A7D]">No Image</span>
+        )}
+
+        {/* Top-Left Pill Badge (Stock Status) */}
+        {showInStock && (
+          <span
+            className="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold tracking-tight shadow-[0_2px_6px_rgba(0,0,0,0.05)]"
+            style={{
+              color: product.inStock ? "#1E222B" : BRAND_COLORS.danger,
+            }}
+          >
+            {product.inStock ? "In Stock" : product.stockStatus || "Out of Stock"}
+          </span>
+        )}
+
+        {/* Top-Right Heart Button (Favorites Toggle) */}
+        <button
+          type="button"
+          onClick={handleFavoriteToggle}
+          aria-label={
+            isFavorite ? "Remove from favorites" : "Add to favorites"
+          }
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-transform active:scale-90"
+        >
+          <Heart
+            className="h-4 w-4 text-[#E53935]"
+            fill={isFavorite ? "#E53935" : "none"}
+            strokeWidth={2}
+          />
+        </button>
+      </div>
+
+      {/* Bottom Content: Name, Price, and Circular Cart Button */}
+      <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-1 text-sm font-bold leading-snug text-[#1A1C1E]">
+            {product.name}
+          </h3>
+          <p
+            className="mt-0.5 line-clamp-1 text-base font-bold leading-tight"
+            style={{ color: BRAND_COLORS.primaryGreen }}
+          >
+            {product.formattedPrice}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCartToggle}
+          disabled={!product.inStock}
+          aria-label={isInCart ? "Remove from cart" : "Add to cart"}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[0_3px_8px_rgba(0,0,0,0.16)] transition-all duration-200 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
+          style={{
+            backgroundColor: isInCart
+              ? BRAND_COLORS.primaryGreen
+              : "#111111",
+          }}
+        >
+          {isInCart ? (
+            <Check className="h-4 w-4" strokeWidth={2.5} />
+          ) : (
+            <ShoppingCart className="h-4 w-4" strokeWidth={2.2} />
+          )}
+        </button>
+      </div>
+    </Link>
+  );
+}

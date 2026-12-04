@@ -1,0 +1,48 @@
+# Serena Project Configuration for Drug Mart Customer Website
+# Official Reference: https://oraios.github.io/serena/01-about/000_intro.html
+
+project_name: "drug_mart_website"
+project_type: "nextjs"
+language: "typescript"
+
+app:
+  path: "."
+  runtime: "nextjs"
+  framework: "react-19"
+  styling: "tailwindcss-v4"
+  port: 3000
+  backend_api: "https://drugmartbackend.vercel.app/api"
+
+# Backend configuration
+backend: "lsp"
+
+# Language Server Protocol settings for TypeScript / JavaScript
+language_servers:
+  typescript:
+    command: "typescript-language-server"
+    args:
+      - "--stdio"
+    file_extensions:
+      - ".ts"
+      - ".tsx"
+      - ".js"
+      - ".jsx"
+
+# Paths to ignore to reduce token consumption and indexing latency
+ignore_patterns:
+  - ".git/**"
+  - "**/node_modules/**"
+  - "**/.next/**"
+  - "**/build/**"
+  - "**/dist/**"
+  - ".DS_Store"
+  - "**/*.log"
+  - "**/*.tsbuildinfo"
+
+# Memories directory configuration
+memories_dir: "memories"
+
+# Security & Behavior
+read_only: false
+web_dashboard_open_on_launch: false
+web_dashboard_port: 9124

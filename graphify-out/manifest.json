@@ -1,0 +1,512 @@
+{
+  ".serena/project.yml": {
+    "mtime": 1796382230.5967708,
+    "seen": 1796382257.538073,
+    "ast_hash": "b8aae4e8b680615f6168ca2d257888f2",
+    "semantic_hash": ""
+  },
+  "eslint.config.mjs": {
+    "mtime": 1796382087.2280617,
+    "seen": 1796382257.5380769,
+    "ast_hash": "dfa1f5f6a7037bf39dc510f30b180002",
+    "semantic_hash": ""
+  },
+  "next.config.ts": {
+    "mtime": 1796382087.2297218,
+    "seen": 1796382257.538079,
+    "ast_hash": "59ace8843cd0f04a4328b2189aead87b",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1796382626.8008866,
+    "seen": 1796382984.640102,
+    "ast_hash": "73a75a976582dc378740d6d1e48af1e5",
+    "semantic_hash": ""
+  },
+  "src/app/layout.tsx": {
+    "mtime": 1796393790.5995033,
+    "seen": 1796393805.442613,
+    "ast_hash": "3087af61ee6c565ce83169158febc446",
+    "semantic_hash": ""
+  },
+  "src/app/page.tsx": {
+    "mtime": 1796393702.1475224,
+    "seen": 1796393805.442614,
+    "ast_hash": "efe4bb5af13863f860e6fe7856d69d7c",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1796382087.2299438,
+    "seen": 1796382257.5380821,
+    "ast_hash": "ee17fd1c97c735e9f3564e3f5251f125",
+    "semantic_hash": ""
+  },
+  ".gsd/ARCHITECTURE.md": {
+    "mtime": 1796382231.3495562,
+    "seen": 1796382257.538083,
+    "ast_hash": "47c2b5f845692a12cab9f021462b2c6a",
+    "semantic_hash": ""
+  },
+  ".gsd/CHANGELOG.md": {
+    "mtime": 1796382232.0432084,
+    "seen": 1796382257.538084,
+    "ast_hash": "e6f8f21f6b4b2c952aef10990be6d818",
+    "semantic_hash": ""
+  },
+  ".gsd/DECISIONS.md": {
+    "mtime": 1796382231.5109825,
+    "seen": 1796382257.5380852,
+    "ast_hash": "f82ca329fbba37caa99a240f8b0f10dc",
+    "semantic_hash": ""
+  },
+  ".gsd/FLOW.md": {
+    "mtime": 1796382231.6449003,
+    "seen": 1796382257.5380852,
+    "ast_hash": "93a99b3f4a12909cb5af770289a7c700",
+    "semantic_hash": ""
+  },
+  ".gsd/README.md": {
+    "mtime": 1796382231.2045605,
+    "seen": 1796382257.538086,
+    "ast_hash": "cfbc3b74d46ed0cbae2a7976191db537",
+    "semantic_hash": ""
+  },
+  ".gsd/ROADMAP.md": {
+    "mtime": 1796382231.7715893,
+    "seen": 1796382257.538087,
+    "ast_hash": "d315e44b9d37817226c8880001025155",
+    "semantic_hash": ""
+  },
+  ".gsd/STATE.md": {
+    "mtime": 1796382231.9163256,
+    "seen": 1796382257.5380878,
+    "ast_hash": "e199239c3615166196fd50c226a7644e",
+    "semantic_hash": ""
+  },
+  ".serena/README.md": {
+    "mtime": 1796382230.7431622,
+    "seen": 1796382257.5380878,
+    "ast_hash": "5412e7a9c062984141d40293e67ddf12",
+    "semantic_hash": ""
+  },
+  ".serena/memories/api_contract.md": {
+    "mtime": 1796382231.0251675,
+    "seen": 1796382257.538089,
+    "ast_hash": "a5b84e2de23a004639e0427bb03d007c",
+    "semantic_hash": ""
+  },
+  ".serena/memories/architecture.md": {
+    "mtime": 1796390148.2126358,
+    "seen": 1796390195.786634,
+    "ast_hash": "b5ccf3239ed14f0ec57951b390e4071e",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1796382166.649118,
+    "seen": 1796382257.538091,
+    "ast_hash": "52c86b72e163b3f31eb1ecba5472250d",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796382087.2278404,
+    "seen": 1796382257.538091,
+    "ast_hash": "f15aaa42d5d299d091b1171097ea56ad",
+    "semantic_hash": ""
+  },
+  "public/file.svg": {
+    "mtime": 1796382087.2288756,
+    "seen": 1796382257.5380921,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": ""
+  },
+  "public/globe.svg": {
+    "mtime": 1796382087.228492,
+    "seen": 1796382257.538093,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": ""
+  },
+  "public/next.svg": {
+    "mtime": 1796382087.2288435,
+    "seen": 1796382257.538094,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": ""
+  },
+  "public/vercel.svg": {
+    "mtime": 1796382087.2286198,
+    "seen": 1796382257.538095,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": ""
+  },
+  "public/window.svg": {
+    "mtime": 1796382087.2286777,
+    "seen": 1796382257.538095,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": ""
+  },
+  "src/components/layout/footer.tsx": {
+    "mtime": 1796383532.0153391,
+    "seen": 1796383572.130014,
+    "ast_hash": "4039553e35c084c1cba25949f882d18f",
+    "semantic_hash": ""
+  },
+  "src/components/layout/navbar.tsx": {
+    "mtime": 1796392305.0561159,
+    "seen": 1796392338.3711438,
+    "ast_hash": "70d03a3f9801e8ed2287bbd3555a6cbc",
+    "semantic_hash": ""
+  },
+  "src/components/ui/product-card.tsx": {
+    "mtime": 1796393770.2210162,
+    "seen": 1796393805.442624,
+    "ast_hash": "554582683fc0d8806bca4da2cd0be82d",
+    "semantic_hash": ""
+  },
+  "src/lib/constants.ts": {
+    "mtime": 1796390148.0406027,
+    "seen": 1796390195.786616,
+    "ast_hash": "0a2d725bd9d9f101348b34aba975f333",
+    "semantic_hash": ""
+  },
+  "src/services/api/auth.ts": {
+    "mtime": 1796391783.9354799,
+    "seen": 1796391835.274734,
+    "ast_hash": "7defc582e312ec158a86740e9d0bd0cb",
+    "semantic_hash": ""
+  },
+  "src/services/api/catalog.ts": {
+    "mtime": 1796394204.892706,
+    "seen": 1796394246.050408,
+    "ast_hash": "daea14eda6676487ef06a8b8950796e1",
+    "semantic_hash": ""
+  },
+  "src/services/api/client.ts": {
+    "mtime": 1796382666.7127726,
+    "seen": 1796382984.6401122,
+    "ast_hash": "85a657c8df7652bb434525e31fbc62bb",
+    "semantic_hash": ""
+  },
+  "src/services/api/orders.ts": {
+    "mtime": 1796395735.3472931,
+    "seen": 1796395822.9729338,
+    "ast_hash": "8005ae6fb6fd4f4220bcaa0033cdc962",
+    "semantic_hash": ""
+  },
+  "src/stores/auth-store.ts": {
+    "mtime": 1796382666.8713124,
+    "seen": 1796382984.6401138,
+    "ast_hash": "5ff6098fed0a8d3070d9d27b06cf6545",
+    "semantic_hash": ""
+  },
+  "src/stores/cart-store.ts": {
+    "mtime": 1796382667.0206368,
+    "seen": 1796382984.640115,
+    "ast_hash": "8506592dbb2ca10e39643a4bb8201c7a",
+    "semantic_hash": ""
+  },
+  "src/types/index.ts": {
+    "mtime": 1796382666.3976302,
+    "seen": 1796382984.640116,
+    "ast_hash": "da11dc5cb62c4b550854089e8fbd251d",
+    "semantic_hash": ""
+  },
+  "public/images/drug-mart-logo.png": {
+    "mtime": 1796383531.5884204,
+    "seen": 1796383572.130039,
+    "ast_hash": "e30ae8e40154f62e8d7c0cee77508ff4",
+    "semantic_hash": ""
+  },
+  "src/lib/theme.ts": {
+    "mtime": 1796390093.1568696,
+    "seen": 1796390195.786618,
+    "ast_hash": "88337d57a5c6eb07d5d15b6b9ddeb3f7",
+    "semantic_hash": ""
+  },
+  "public/icons/cart.svg": {
+    "mtime": 1796390093.339911,
+    "seen": 1796390195.786638,
+    "ast_hash": "1cc8bb84bdb43eca9f253bcc30603d67",
+    "semantic_hash": ""
+  },
+  "public/icons/chevron-down.svg": {
+    "mtime": 1796390093.6993194,
+    "seen": 1796390195.7866392,
+    "ast_hash": "d8a6cecb249af41b7baa513c5b73e3d9",
+    "semantic_hash": ""
+  },
+  "public/icons/contact.svg": {
+    "mtime": 1796390093.6570797,
+    "seen": 1796390195.78664,
+    "ast_hash": "5d9ea99bbab2a376e7499de3a1ce4e58",
+    "semantic_hash": ""
+  },
+  "public/icons/home.svg": {
+    "mtime": 1796390093.43113,
+    "seen": 1796390195.78664,
+    "ast_hash": "44d0f4a2c73272cb9adb828960e8abac",
+    "semantic_hash": ""
+  },
+  "public/icons/info.svg": {
+    "mtime": 1796390093.4704294,
+    "seen": 1796390195.786641,
+    "ast_hash": "8b03f1686f8aaec960cd868d2a07c601",
+    "semantic_hash": ""
+  },
+  "public/icons/menu.svg": {
+    "mtime": 1796390093.377734,
+    "seen": 1796390195.7866418,
+    "ast_hash": "ff22149b4a0829a25e08c1cad48cd908",
+    "semantic_hash": ""
+  },
+  "public/icons/offers.svg": {
+    "mtime": 1796390093.5108287,
+    "seen": 1796390195.786643,
+    "ast_hash": "7fb79412eda920550f4fc1b925712a93",
+    "semantic_hash": ""
+  },
+  "public/icons/orders.svg": {
+    "mtime": 1796390093.6072707,
+    "seen": 1796390195.786644,
+    "ast_hash": "94d38c165563634a824dcb6fef2401f1",
+    "semantic_hash": ""
+  },
+  "public/icons/prescription.svg": {
+    "mtime": 1796390093.5673063,
+    "seen": 1796390195.786645,
+    "ast_hash": "4d33627213a35b0772acbea6e3ba20b1",
+    "semantic_hash": ""
+  },
+  "public/icons/search.svg": {
+    "mtime": 1796390093.1994548,
+    "seen": 1796390195.786645,
+    "ast_hash": "0d9ba59feff5a3d124b85408ec127bd4",
+    "semantic_hash": ""
+  },
+  "public/icons/user.svg": {
+    "mtime": 1796390093.2617939,
+    "seen": 1796390195.7866461,
+    "ast_hash": "2b7b6a4338386c73464f432787181e5e",
+    "semantic_hash": ""
+  },
+  "src/components/home/home-banner-carousel.tsx": {
+    "mtime": 1796391922.7961328,
+    "seen": 1796391934.1929548,
+    "ast_hash": "35962a8b8999c7691d4c45861cca3183",
+    "semantic_hash": ""
+  },
+  "src/models/banner.model.ts": {
+    "mtime": 1796391797.0699058,
+    "seen": 1796391835.274733,
+    "ast_hash": "be200f561f8d02abd1e9d0d1e9d88f6e",
+    "semantic_hash": ""
+  },
+  "public/icons/chevron-left.svg": {
+    "mtime": 1796391484.0251796,
+    "seen": 1796391528.684535,
+    "ast_hash": "2726a0f7091d1015df0caad9181a6029",
+    "semantic_hash": ""
+  },
+  "public/icons/chevron-right.svg": {
+    "mtime": 1796391484.0324407,
+    "seen": 1796391528.684536,
+    "ast_hash": "8fea685fe123243c055064bbaedd6f05",
+    "semantic_hash": ""
+  },
+  "src/components/ui/button.tsx": {
+    "mtime": 1796391806.0874386,
+    "seen": 1796391835.2747278,
+    "ast_hash": "4d8cb91445578a23060aaf43df939d93",
+    "semantic_hash": ""
+  },
+  "src/services/api/endpoints.ts": {
+    "mtime": 1796391773.2468715,
+    "seen": 1796391835.2747362,
+    "ast_hash": "7319c516d79c575dfe9a7db3affea36a",
+    "semantic_hash": ""
+  },
+  "src/app/categories/page.tsx": {
+    "mtime": 1796392769.321776,
+    "seen": 1796392781.1403189,
+    "ast_hash": "0e5bdccd2ccca318a9cb736e26abfd1a",
+    "semantic_hash": ""
+  },
+  "src/components/home/category-card.tsx": {
+    "mtime": 1796392769.2955346,
+    "seen": 1796392781.140322,
+    "ast_hash": "bc9c034bf25817f3c254d29e316c224a",
+    "semantic_hash": ""
+  },
+  "src/models/category.model.ts": {
+    "mtime": 1796392279.7107766,
+    "seen": 1796392338.37115,
+    "ast_hash": "0872518d5d8cf3514b533957ad067927",
+    "semantic_hash": ""
+  },
+  "src/app/products/[id]/page.tsx": {
+    "mtime": 1796393770.201799,
+    "seen": 1796393805.442615,
+    "ast_hash": "8c21f5fa60df35bc55d20be3d66f6e33",
+    "semantic_hash": ""
+  },
+  "src/app/products/page.tsx": {
+    "mtime": 1796394233.5178351,
+    "seen": 1796394246.050393,
+    "ast_hash": "1e8867ca377c3f972ad53f5c96e2e0ea",
+    "semantic_hash": ""
+  },
+  "src/components/products/category-products-view.tsx": {
+    "mtime": 1796394233.4976966,
+    "seen": 1796394246.050399,
+    "ast_hash": "d838f455681e2596587c7a67a9478fbe",
+    "semantic_hash": ""
+  },
+  "src/components/products/product-detail-view.tsx": {
+    "mtime": 1796393770.2728853,
+    "seen": 1796393805.442622,
+    "ast_hash": "467efb0a0ae76cf0088e1839d3116de0",
+    "semantic_hash": ""
+  },
+  "src/models/product.model.ts": {
+    "mtime": 1796393663.2307262,
+    "seen": 1796393805.442629,
+    "ast_hash": "6129c6dee8968426300c4e19a9bb9905",
+    "semantic_hash": ""
+  },
+  "src/stores/favorites-store.ts": {
+    "mtime": 1796393685.4722943,
+    "seen": 1796393805.442636,
+    "ast_hash": "98fdaef8a5310d4efa6929f23c273f01",
+    "semantic_hash": ""
+  },
+  "public/icons/back-arrow.svg": {
+    "mtime": 1796393638.2947397,
+    "seen": 1796393805.4426508,
+    "ast_hash": "874f066a98fe152beb9a80e0cd5bf863",
+    "semantic_hash": ""
+  },
+  "public/icons/list-view.svg": {
+    "mtime": 1796393638.3024876,
+    "seen": 1796393805.442658,
+    "ast_hash": "c7a0f6569d220729a94f6db8a5fd0577",
+    "semantic_hash": ""
+  },
+  "public/icons/mobile-cart.svg": {
+    "mtime": 1796393638.2988524,
+    "seen": 1796393805.44266,
+    "ast_hash": "05dfb9183d3137413a47ed469b64af80",
+    "semantic_hash": ""
+  },
+  "public/icons/prescription-badge.svg": {
+    "mtime": 1796393638.3059058,
+    "seen": 1796393805.442662,
+    "ast_hash": "bee071fc6b264a7c7114b250d03c10ce",
+    "semantic_hash": ""
+  },
+  "src/app/cart/page.tsx": {
+    "mtime": 1796395766.2218013,
+    "seen": 1796395822.972907,
+    "ast_hash": "5bea0ccefbc54125d92eb537728abc87",
+    "semantic_hash": ""
+  },
+  "src/app/checkout/page.tsx": {
+    "mtime": 1796395766.294777,
+    "seen": 1796395822.9729102,
+    "ast_hash": "dee328f7446f66ecab1d0d554be705dc",
+    "semantic_hash": ""
+  },
+  "src/app/orders/page.tsx": {
+    "mtime": 1796395806.6382382,
+    "seen": 1796395822.9729111,
+    "ast_hash": "49fa837fbab94e51d0711a4a316fab07",
+    "semantic_hash": ""
+  },
+  "src/app/prescriptions/page.tsx": {
+    "mtime": 1796395806.6825569,
+    "seen": 1796395822.9729128,
+    "ast_hash": "a2ea4a6fc367734bd765ca66b9ff6ccd",
+    "semantic_hash": ""
+  },
+  "src/models/order.model.ts": {
+    "mtime": 1796395725.465695,
+    "seen": 1796395822.972928,
+    "ast_hash": "092a4c3b502f24e128b6810141877dcd",
+    "semantic_hash": ""
+  },
+  "src/models/prescription.model.ts": {
+    "mtime": 1796395725.4829845,
+    "seen": 1796395822.972929,
+    "ast_hash": "591f6e6bfc13a12077c7b03126787666",
+    "semantic_hash": ""
+  },
+  "public/icons/capsule.svg": {
+    "mtime": 1796395705.427905,
+    "seen": 1796395822.972953,
+    "ast_hash": "ad3c246fdf68cc4074e18b7281bfff7b",
+    "semantic_hash": ""
+  },
+  "public/icons/check-circle.svg": {
+    "mtime": 1796395705.4143202,
+    "seen": 1796395822.972954,
+    "ast_hash": "9c16be914767c00415347e1f24df8518",
+    "semantic_hash": ""
+  },
+  "public/icons/delete-red.svg": {
+    "mtime": 1796395705.4084265,
+    "seen": 1796395822.972959,
+    "ast_hash": "c09382b2071f3efb4fd06d65e09a5a83",
+    "semantic_hash": ""
+  },
+  "public/icons/drawer-orders.svg": {
+    "mtime": 1796395705.4168537,
+    "seen": 1796395822.97296,
+    "ast_hash": "8fc9f0f8386baf7730a123c9d4c3dbcb",
+    "semantic_hash": ""
+  },
+  "public/icons/pharmacy.svg": {
+    "mtime": 1796395705.425277,
+    "seen": 1796395822.972967,
+    "ast_hash": "968ea2e549cf5f63e4b8d5bdc1e07203",
+    "semantic_hash": ""
+  },
+  "public/icons/prescription-history.svg": {
+    "mtime": 1796395705.4204388,
+    "seen": 1796395822.9729679,
+    "ast_hash": "1cb2b5f0f2dd8da38914c37e51f69977",
+    "semantic_hash": ""
+  },
+  "public/icons/upload-gallery.svg": {
+    "mtime": 1796395705.4112236,
+    "seen": 1796395822.972971,
+    "ast_hash": "4d5ef4887812b2961fd004bc02417d0f",
+    "semantic_hash": ""
+  },
+  "public/icons/upload-rx.svg": {
+    "mtime": 1796395705.4229798,
+    "seen": 1796395822.972972,
+    "ast_hash": "8c5f2a701e70e5dec4f312728656a176",
+    "semantic_hash": ""
+  },
+  "public/images/order-success.png": {
+    "mtime": 1796395705.3985918,
+    "seen": 1796395822.972975,
+    "ast_hash": "d201ec6a9160d377ab4f1cf42dcb0475",
+    "semantic_hash": ""
+  },
+  "public/images/pharmacy-storefront.png": {
+    "mtime": 1796395705.405461,
+    "seen": 1796395822.972975,
+    "ast_hash": "2f0a9e92346b114a10c6bb451ccb72ac",
+    "semantic_hash": ""
+  },
+  "public/images/prescription-clipboard.png": {
+    "mtime": 1796395705.4028125,
+    "seen": 1796395822.9729762,
+    "ast_hash": "ff6b8bb051be100707edd9f92784c2d1",
+    "semantic_hash": ""
+  },
+  "public/images/verified-prescription-hero.png": {
+    "mtime": 1796395705.3944542,
+    "seen": 1796395822.972977,
+    "ast_hash": "0ece1eb483c7411cc89e860362d7720f",
+    "semantic_hash": ""
+  }
+}

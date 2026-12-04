@@ -1,0 +1,46 @@
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://drugmartbackend.vercel.app/api";
+
+export const ORIGIN_URL =
+  process.env.NEXT_PUBLIC_SOCKET_URL || "https://drugmartbackend.vercel.app";
+
+export const PRIVACY_POLICY_URL =
+  "https://www.freeprivacypolicy.com/live/d17cbf3e-d741-4847-93ad-f330b6bb43b5";
+
+export const ROUTES = {
+  home: "/",
+  about: "/about",
+  offers: "/offers",
+  products: "/products",
+  productDetail: (id: string) => `/products/${id}`,
+  categories: "/categories",
+  cart: "/cart",
+  checkout: "/checkout",
+  prescriptions: "/prescriptions",
+  orders: "/orders",
+  contact: "/contact",
+  login: "/login",
+  signup: "/signup",
+  profile: "/profile",
+} as const;
+
+export function formatPKR(amount: number | string | null | undefined): string {
+  const num = Number(amount ?? 0);
+  if (Number.isNaN(num)) return "Rs. 0";
+  return Number.isInteger(num)
+    ? `Rs. ${num.toLocaleString("en-PK")}`
+    : `Rs. ${num.toFixed(2)}`;
+}
+
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url || !url.trim()) return "";
+  const trimmed = url.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed
+      .replace("http://localhost:5001", ORIGIN_URL)
+      .replace("http://127.0.0.1:5001", ORIGIN_URL);
+  }
+  if (trimmed.startsWith("/")) return `${ORIGIN_URL}${trimmed}`;
+  return `${ORIGIN_URL}/${trimmed}`;
+}

@@ -1,0 +1,90 @@
+import { Suspense } from "react";
+import {
+  fetchCategories,
+  fetchProductsPaginated,
+} from "@/services/api/catalog";
+import { CategoryProductsView } from "@/components/products/category-products-view";
+
+interface ProductsPageProps {
+  searchParams: Promise<{
+    category?: string;
+    search?: string;
+    brand?: string;
+  }>;
+}
+
+async function ProductsContent({
+  searchParams,
+}: {
+  searchParams: ProductsPageProps["searchParams"];
+}) {
+  const params = await searchParams;
+  const categoryId = params.category?.trim() || "";
+  const search = params.search?.trim() || "";
+  const brand = params.brand?.trim() || "";
+
+  const [productsResult, categoriesResult] = await Promise.allSettled([
+    fetchProductsPaginated({
+      category: categoryId || undefined,
+      search: search || undefined,
+      brand: brand || undefined,
+      page: 1,
+      limit: 24,
+    }),
+    fetchCategories(),
+  ]);
+
+  const initialProducts =
+    productsResult.status === "fulfilled"
+      ? productsResult.value.products.map((p) => p.toDto())
+      : [];
+  const initialTotal =
+    productsResult.status === "fulfilled" ? productsResult.value.total : 0;
+  const initialHasMore =
+    productsResult.status === "fulfilled" ? productsResult.value.hasMore : false;
+
+  const categories =
+    categoriesResult.status === "fulfilled"
+      ? categoriesResult.value.map((c) => c.toDto())
+      : [];
+
+  const activeCategory = categoryId
+    ? categories.find((c) => c.id === categoryId) ?? null
+    : null;
+
+  return (
+    <CategoryProductsView
+      initialProducts={initialProducts}
+      initialTotal={initialTotal}
+      initialHasMore={initialHasMore}
+      activeCategory={activeCategory}
+      categoryId={categoryId}
+      brandId={brand}
+      initialSearch={search}
+    />
+  );
+}
+
+export default function ProductsPage({ searchParams }: ProductsPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl space-y-5">
+            <div className="h-10 w-56 animate-pulse rounded-xl bg-white" />
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-64 animate-pulse rounded-[24px] bg-white"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <ProductsContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
