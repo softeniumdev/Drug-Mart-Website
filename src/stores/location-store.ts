@@ -28,7 +28,6 @@ function extractBestGoogleResult(
 ): GeocodedDetails | null {
   if (!results || results.length === 0) return null;
 
-  // Prefer the most granular street/landmark/premise result over broad city/sublocality
   const preferredTypes = [
     "street_address",
     "premise",
@@ -72,7 +71,7 @@ export async function reverseGeocodeDetailed(
   lat: number,
   lng: number
 ): Promise<GeocodedDetails> {
-  // 1. Primary: Official Google Maps JS SDK Geocoder (supports referrer-restricted keys & returns exact street/landmark)
+  // 1. Primary: Official Google Maps JS SDK Geocoder
   if (typeof window !== "undefined" && window.google?.maps?.Geocoder) {
     try {
       const geocoder = new window.google.maps.Geocoder();
@@ -106,6 +105,8 @@ export async function reverseGeocodeDetailed(
       // Fall through to Nominatim
     }
   }
+
+  // 3. Fallback: OpenStreetMap Nominatim at zoom=18
   try {
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
@@ -132,45 +133,26 @@ export async function reverseGeocodeDetailed(
         };
       };
       const a = data.address;
-      if (a) {
-        const streetPart = [a.house_number, a.road || a.residential]
-          .filter(Boolean)
-          .join(" ");
-        const areaPart =
-          a.neighbourhood || a.suburb || a.quarter || a.city_district || "";
-        const cityPart = a.city || a.town || a.village || a.state || "";
-        const landmark = data.name || a.amenity || a.building || "";
-
-        const parts = [
-          landmark && landmark !== streetPart ? landmark : "",
-          streetPart,
-          areaPart && areaPart !== streetPart ? areaPart : "",
-          cityPart,
-        ].filter(Boolean);
-
-        if (parts.length > 0) {
-          return {
-            fullAddress: parts.join(", "),
-            area: areaPart || streetPart,
-            city: cityPart,
-          };
-        }
-      }
       if (data.display_name) {
-        const short = data.display_name
+        const segments = data.display_name
           .split(",")
-          .slice(0, 4)
           .map((s) => s.trim())
-          .filter(Boolean)
-          .join(", ");
-        return { fullAddress: short, area: "", city: "" };
+          .filter(Boolean);
+        // Take first 4 meaningful segments (e.g. Landmark, Street, Colony, City)
+        const detailed = segments.slice(0, 4).join(", ");
+        const city = a?.city || a?.town || a?.village || a?.state || "";
+        const area =
+          a?.neighbourhood || a?.suburb || a?.road || a?.residential || "";
+        if (detailed) {
+          return { fullAddress: detailed, area, city };
+        }
       }
     }
   } catch {
     // Fall through to BigDataCloud
   }
 
-  // 2. Fallback: BigDataCloud
+  // 4. Last Resort: BigDataCloud
   try {
     const res = await fetch(
       `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
@@ -232,6 +214,67 @@ export async function searchPlaces(query: string): Promise<PlaceSuggestion[]> {
   }
 }
 
+function getBestCurrentPosition(): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    let bestPosition: GeolocationPosition | null = null;
+    let settled = false;
+
+    const finish = (pos: GeolocationPosition) => {
+      if (settled) return;
+      settled = true;
+      navigator.geolocation.clearWatch(watchId);
+      window.clearTimeout(timer);
+      resolve(pos);
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        if (
+          !bestPosition ||
+          pos.coords.accuracy < bestPosition.coords.accuracy
+        ) {
+          bestPosition = pos;
+        }
+        // If we get an accurate fix (<= 60m), finish immediately
+        if (pos.coords.accuracy <= 60) {
+          finish(pos);
+        }
+      },
+      (err) => {
+        if (settled) return;
+        if (bestPosition) {
+          finish(bestPosition);
+        } else {
+          settled = true;
+          navigator.geolocation.clearWatch(watchId);
+          window.clearTimeout(timer);
+          reject(err);
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+
+    // Wait up to 3.5s for a tighter GPS/Wi-Fi fix, then return best available
+    const timer = window.setTimeout(() => {
+      if (settled) return;
+      if (bestPosition) {
+        finish(bestPosition);
+      } else {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => finish(pos),
+          (err) => {
+            if (settled) return;
+            settled = true;
+            navigator.geolocation.clearWatch(watchId);
+            reject(err);
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+      }
+    }, 3500);
+  });
+}
+
 interface LocationState {
   address: string;
   city: string;
@@ -285,16 +328,7 @@ export const useLocationStore = create<LocationState>()(
         set({ isDetecting: true, error: null, hasAttemptedAutoDetect: true });
 
         try {
-          const position = await new Promise<GeolocationPosition>(
-            (resolve, reject) => {
-              navigator.geolocation.getCurrentPosition(resolve, reject, {
-                enableHighAccuracy: true,
-                timeout: 12000,
-                maximumAge: 0,
-              });
-            }
-          );
-
+          const position = await getBestCurrentPosition();
           const lat = position.coords.latitude;
           const lng = position.coords.longitude;
           const details = await reverseGeocodeDetailed(lat, lng);

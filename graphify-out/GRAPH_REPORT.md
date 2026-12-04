@@ -1,17 +1,17 @@
 # Graph Report - drug_mart_website  (2026-12-04)
 
 ## Corpus Check
-- 60 files · ~25,849 words
+- 60 files · ~25,975 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .ico 1, .css 1)
 
 ## Summary
-- 367 nodes · 817 edges · 22 communities (10 shown, 12 thin omitted)
+- 368 nodes · 819 edges · 23 communities (11 shown, 12 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ea941a6f`
+- Built from commit: `e8490f0d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,6 +22,7 @@
 - login/page.tsx
 - navbar.tsx
 - orders.ts
+- client.ts
 - README.md
 - AGENTS.md
 - Changelog
@@ -52,8 +53,6 @@
 10. `BRAND_COLORS` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `CartPage()` --calls--> `useCartStore`  [EXTRACTED]
-  src/app/cart/page.tsx → src/stores/cart-store.ts
 - `CheckoutPage()` --calls--> `formatPKR()`  [EXTRACTED]
   src/app/checkout/page.tsx → src/lib/constants.ts
 - `CheckoutPage()` --calls--> `useCartStore`  [EXTRACTED]
@@ -62,11 +61,13 @@
   src/app/checkout/page.tsx → src/services/api/orders.ts
 - `LoginFormContent()` --calls--> `useAuthStore`  [EXTRACTED]
   src/app/login/page.tsx → src/stores/auth-store.ts
+- `OrdersPage()` --calls--> `useAuthStore`  [EXTRACTED]
+  src/app/orders/page.tsx → src/stores/auth-store.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (22 total, 12 thin omitted)
+## Communities (23 total, 12 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.07
@@ -81,32 +82,36 @@ Cohesion: 0.09
 Nodes (21): app, backend_api, framework, path, port, runtime, styling, backend (+13 more)
 
 ### Community 3 - "login/page.tsx"
-Cohesion: 0.09
-Nodes (35): LoginFormContent(), handleEmailLogin(), handleForgotSubmit(), handleGoogleLogin(), LoginPage(), ProfilePage(), handleLogout(), handleSaveProfile() (+27 more)
+Cohesion: 0.12
+Nodes (27): LoginFormContent(), handleEmailLogin(), handleForgotSubmit(), handleGoogleLogin(), LoginPage(), ProfilePage(), handleLogout(), handleSaveProfile() (+19 more)
 
 ### Community 4 - "navbar.tsx"
 Cohesion: 0.08
-Nodes (34): CheckoutPage(), handlePlaceOrder(), manrope, metadata, RootLayout(), AddressModal(), handleDeleteSaved(), handleSaveAddress() (+26 more)
+Nodes (35): CheckoutPage(), handlePlaceOrder(), manrope, metadata, RootLayout(), AddressModal(), handleDeleteSaved(), handleSaveAddress() (+27 more)
 
 ### Community 5 - "orders.ts"
 Cohesion: 0.21
 Nodes (12): CartState, computeEffectivePrice(), Address, Banner, Brand, CartItem, Category, Order (+4 more)
+
+### Community 6 - "client.ts"
+Cohesion: 0.40
+Nodes (5): API_BASE_URL, api, getStoredToken(), request(), RequestOptions
 
 ### Community 7 - "README.md"
 Cohesion: 0.50
 Nodes (3): Deploy on Vercel, Getting Started, Learn More
 
 ### Community 19 - "category-products-view.tsx"
-Cohesion: 0.15
-Nodes (27): nextConfig, lucide-react, next, react, FavoritesPage(), ProductDetailContent(), ProductDetailPage(), ProductDetailPageProps (+19 more)
+Cohesion: 0.14
+Nodes (30): nextConfig, lucide-react, next, CartPage(), FavoritesPage(), ProductDetailContent(), ProductDetailPage(), ProductDetailPageProps (+22 more)
 
 ### Community 21 - "orders.ts"
-Cohesion: 0.06
-Nodes (28): CartPage(), getStatusBadgeStyle(), OrdersPage(), handleSelectOrder(), PrescriptionsPage(), handleSubmit(), SelectedFile, API_BASE_URL (+20 more)
+Cohesion: 0.07
+Nodes (20): getStatusBadgeStyle(), OrdersPage(), handleSelectOrder(), PrescriptionsPage(), handleSubmit(), SelectedFile, resolveMediaUrl(), OrderApiPayload (+12 more)
 
 ### Community 22 - "catalog.ts"
-Cohesion: 0.10
-Nodes (20): AllCategoriesGrid(), CategoriesPage(), HomeContentSection(), HomePage(), CategoryCard(), CategoryCardProps, HomeBannerCarousel(), HomeBannerCarouselProps (+12 more)
+Cohesion: 0.08
+Nodes (28): react, AllCategoriesGrid(), CategoriesPage(), HomeContentSection(), HomePage(), CategoryCard(), CategoryCardProps, HomeBannerCarousel() (+20 more)
 
 ## Knowledge Gaps
 - **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -114,7 +119,7 @@ Nodes (20): AllCategoriesGrid(), CategoriesPage(), HomeContentSection(), HomePag
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `category-products-view.tsx` to `package.json`, `login/page.tsx`, `navbar.tsx`, `orders.ts`, `catalog.ts`?**
+- **Why does `react` connect `catalog.ts` to `package.json`, `login/page.tsx`, `navbar.tsx`, `category-products-view.tsx`, `orders.ts`?**
   _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
@@ -127,4 +132,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `project.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Should `login/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0851063829787234 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11746031746031746 - nodes in this community are weakly interconnected._

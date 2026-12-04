@@ -73,6 +73,7 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
   const [mapLat, setMapLat] = useState<number>(currentLat ?? DEFAULT_LAT);
   const [mapLng, setMapLng] = useState<number>(currentLng ?? DEFAULT_LNG);
   const [mapReady, setMapReady] = useState(false);
+  const [useEmbedFallback, setUseEmbedFallback] = useState(false);
 
   const [label, setLabel] = useState<string>("Home");
   const [houseNo, setHouseNo] = useState("");
@@ -135,16 +136,18 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
     loadSavedAddresses,
   ]);
 
-  // Initialize official Google Maps JS API when modal opens
+  // Initialize official Google Maps JS API when modal opens (with automatic Embed fallback)
   useEffect(() => {
     if (!isOpen) {
       mapInstanceRef.current = null;
       markerInstanceRef.current = null;
       setMapReady(false);
+      setUseEmbedFallback(false);
       return;
     }
 
     let cancelled = false;
+    setUseEmbedFallback(false);
     loadGoogleMaps()
       .then((g) => {
         if (cancelled || !mapContainerRef.current) return;
@@ -185,7 +188,10 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
         setMapReady(true);
       })
       .catch(() => {
-        if (!cancelled) setMapReady(false);
+        if (!cancelled) {
+          setMapReady(false);
+          setUseEmbedFallback(true);
+        }
       });
 
     return () => {
@@ -460,13 +466,25 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
             )}
           </div>
 
-          {/* Official Google Maps JS API Container + Floating Current Location Target Button */}
+          {/* Official Google Maps JS API Container + Embed Fallback + Floating Current Location Button */}
           <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F4F6F4] sm:h-72">
-            <div ref={mapContainerRef} className="h-full w-full" />
-            {!mapReady && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#F4F6F4] text-xs font-medium text-[#767A7D]">
-                Loading Google Map...
-              </div>
+            {useEmbedFallback ? (
+              <iframe
+                title="Google Map Delivery Location"
+                src={`https://maps.google.com/maps?q=${mapLat},${mapLng}&z=17&output=embed`}
+                className="h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            ) : (
+              <>
+                <div ref={mapContainerRef} className="h-full w-full" />
+                {!mapReady && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#F4F6F4] text-xs font-medium text-[#767A7D]">
+                    Loading Google Map...
+                  </div>
+                )}
+              </>
             )}
             <button
               type="button"
