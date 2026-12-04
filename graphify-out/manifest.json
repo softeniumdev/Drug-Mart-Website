@@ -510,15 +510,15 @@
     "semantic_hash": ""
   },
   "src/app/login/page.tsx": {
-    "mtime": 1796399154.481357,
-    "seen": 1796399172.033731,
-    "ast_hash": "5a215f07592fcbfaebb9d4f0469893a3",
+    "mtime": 1796405611.0306623,
+    "seen": 1796405636.88332,
+    "ast_hash": "0fa973f15e9df39ff64416e59fa21347",
     "semantic_hash": ""
   },
   "src/app/signup/page.tsx": {
-    "mtime": 1796399154.5587876,
-    "seen": 1796399172.033737,
-    "ast_hash": "5a754a0db1bb9ac9224e34ee00038f7d",
+    "mtime": 1796405611.1213114,
+    "seen": 1796405636.88333,
+    "ast_hash": "05250c82e0deeec12ff78aa61c19e481",
     "semantic_hash": ""
   },
   "src/lib/firebase.ts": {
@@ -615,6 +615,12 @@
     "mtime": 1796404025.913181,
     "seen": 1796404032.971633,
     "ast_hash": "010d5f72fffb5ce772aae11e98e11b01",
+    "semantic_hash": ""
+  },
+  "src/app/offers/page.tsx": {
+    "mtime": 1796405610.989366,
+    "seen": 1796405636.883322,
+    "ast_hash": "3d262c9ba4c731d6df67b5d2944bda3b",
     "semantic_hash": ""
   }
 }

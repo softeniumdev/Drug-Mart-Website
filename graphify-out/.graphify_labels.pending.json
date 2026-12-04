@@ -5,7 +5,7 @@
   "3": "login/page.tsx",
   "4": "navbar.tsx",
   "5": "orders.ts",
-  "6": "next",
+  "6": "route.ts",
   "7": "README.md",
   "8": "AGENTS.md",
   "9": "Changelog",
@@ -19,8 +19,8 @@
   "17": "architecture.md",
   "18": ".serena/README.md",
   "19": "category-products-view.tsx",
-  "20": "ProductModel",
+  "20": "prescriptions/page.tsx",
   "21": "orders.ts",
-  "22": "catalog.ts",
-  "23": "client.ts"
+  "22": "ProductModel",
+  "23": "theme.ts"
 }

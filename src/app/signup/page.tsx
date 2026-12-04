@@ -81,9 +81,14 @@ function SignupFormContent() {
         setError(res.message || "Google sign-up failed.");
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Google sign-up was cancelled."
-      );
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("auth/unauthorized-domain")) {
+        setError(
+          `Domain (${window.location.hostname}) is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.`
+        );
+      } else {
+        setError(msg || "Google sign-up was cancelled.");
+      }
     } finally {
       setIsLoading(false);
     }
