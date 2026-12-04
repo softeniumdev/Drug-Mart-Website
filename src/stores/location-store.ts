@@ -71,7 +71,7 @@ export async function reverseGeocodeDetailed(
   lat: number,
   lng: number
 ): Promise<GeocodedDetails> {
-  // 1. Primary: Official Google Maps JS SDK Geocoder
+  // 1. Primary: Official Google Maps JS SDK Geocoder (if loaded in browser)
   if (typeof window !== "undefined" && window.google?.maps?.Geocoder) {
     try {
       const geocoder = new window.google.maps.Geocoder();
@@ -79,98 +79,27 @@ export async function reverseGeocodeDetailed(
       const extracted = extractBestGoogleResult(response.results);
       if (extracted) return extracted;
     } catch {
-      // Fall through to REST / Nominatim
+      // Fall through to server-side /api/geocode
     }
   }
 
-  const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
-
-  // 2. Secondary: Google Maps Geocoding REST API
-  if (googleApiKey) {
-    try {
-      const res = await fetch(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${encodeURIComponent(googleApiKey)}`
-      );
-      if (res.ok) {
-        const data = (await res.json()) as {
-          status?: string;
-          results?: google.maps.GeocoderResult[];
-        };
-        if (data.status === "OK" && data.results) {
-          const extracted = extractBestGoogleResult(data.results);
-          if (extracted) return extracted;
-        }
-      }
-    } catch {
-      // Fall through to Nominatim
-    }
-  }
-
-  // 3. Fallback: OpenStreetMap Nominatim at zoom=18
+  // 2. Reliable Server-Side Proxy: /api/geocode (Google Geocoding -> Nominatim with User-Agent -> BigDataCloud)
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
-      { headers: { Accept: "application/json" } }
+      `/api/geocode?lat=${encodeURIComponent(String(lat))}&lng=${encodeURIComponent(String(lng))}`
     );
     if (res.ok) {
       const data = (await res.json()) as {
-        display_name?: string;
-        name?: string;
-        address?: {
-          amenity?: string;
-          building?: string;
-          house_number?: string;
-          road?: string;
-          residential?: string;
-          neighbourhood?: string;
-          suburb?: string;
-          quarter?: string;
-          city_district?: string;
-          city?: string;
-          town?: string;
-          village?: string;
-          state?: string;
-        };
-      };
-      const a = data.address;
-      if (data.display_name) {
-        const segments = data.display_name
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        // Take first 4 meaningful segments (e.g. Landmark, Street, Colony, City)
-        const detailed = segments.slice(0, 4).join(", ");
-        const city = a?.city || a?.town || a?.village || a?.state || "";
-        const area =
-          a?.neighbourhood || a?.suburb || a?.road || a?.residential || "";
-        if (detailed) {
-          return { fullAddress: detailed, area, city };
-        }
-      }
-    }
-  } catch {
-    // Fall through to BigDataCloud
-  }
-
-  // 4. Last Resort: BigDataCloud
-  try {
-    const res = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
-    );
-    if (res.ok) {
-      const data = (await res.json()) as {
-        locality?: string;
+        success?: boolean;
+        fullAddress?: string;
+        area?: string;
         city?: string;
-        principalSubdivision?: string;
       };
-      const city = data.city || data.principalSubdivision || "";
-      const area = data.locality && data.locality !== city ? data.locality : "";
-      const parts = [area, city].filter(Boolean);
-      if (parts.length > 0) {
+      if (data.fullAddress) {
         return {
-          fullAddress: parts.join(", "),
-          area,
-          city,
+          fullAddress: data.fullAddress,
+          area: data.area || "",
+          city: data.city || "",
         };
       }
     }
@@ -185,30 +114,12 @@ export async function searchPlaces(query: string): Promise<PlaceSuggestion[]> {
   const q = query.trim();
   if (q.length < 3) return [];
   try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&addressdetails=1&limit=5&countrycodes=pk`,
-      { headers: { Accept: "application/json" } }
-    );
+    const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
     if (!res.ok) return [];
-    const rows = (await res.json()) as Array<{
-      display_name: string;
-      lat: string;
-      lon: string;
-      address?: {
-        suburb?: string;
-        neighbourhood?: string;
-        city?: string;
-        town?: string;
-        state?: string;
-      };
-    }>;
-    return rows.map((r) => ({
-      displayName: r.display_name,
-      latitude: Number(r.lat),
-      longitude: Number(r.lon),
-      city: r.address?.city || r.address?.town || r.address?.state || "",
-      area: r.address?.neighbourhood || r.address?.suburb || "",
-    }));
+    const data = (await res.json()) as {
+      suggestions?: PlaceSuggestion[];
+    };
+    return data.suggestions ?? [];
   } catch {
     return [];
   }
