@@ -66,7 +66,7 @@ export async function GET(request: Request) {
   if (queryParam && queryParam.trim().length >= 3) {
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(queryParam.trim())}&addressdetails=1&limit=5&countrycodes=pk`,
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(queryParam.trim())}&addressdetails=1&limit=5&countrycodes=pk&accept-language=en`,
         {
           headers: {
             Accept: "application/json",
@@ -155,7 +155,7 @@ export async function GET(request: Request) {
   // 2. Try OpenStreetMap Nominatim (server-side with required User-Agent)
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`,
       {
         headers: {
           Accept: "application/json",
