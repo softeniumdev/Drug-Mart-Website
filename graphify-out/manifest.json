@@ -622,5 +622,17 @@
     "seen": 1796405636.883322,
     "ast_hash": "3d262c9ba4c731d6df67b5d2944bda3b",
     "semantic_hash": ""
+  },
+  "src/app/apple-icon.png": {
+    "mtime": 1796472614.2847655,
+    "seen": 1796472635.200149,
+    "ast_hash": "967bfe03c90b7d5b226b104d646e1613",
+    "semantic_hash": ""
+  },
+  "src/app/icon.png": {
+    "mtime": 1796472614.2818985,
+    "seen": 1796472635.200151,
+    "ast_hash": "967bfe03c90b7d5b226b104d646e1613",
+    "semantic_hash": ""
   }
 }
