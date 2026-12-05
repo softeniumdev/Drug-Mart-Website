@@ -110,6 +110,15 @@ export function Navbar() {
     };
   }, [user, token, address, hasAttemptedAutoDetect, detectCurrentLocation, setAddress, setLocation]);
 
+  function handleNavTabClick(href: string) {
+    setMobileMenuOpen(false);
+    const isCurrentRoute =
+      href === ROUTES.home ? pathname === ROUTES.home : pathname.startsWith(href);
+    if (isCurrentRoute && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const q = search.trim();
@@ -135,7 +144,11 @@ export function Navbar() {
             <img src="/icons/menu.svg" alt="" className="h-5 w-5" />
           </button>
 
-          <Link href={ROUTES.home} className="flex shrink-0 items-center">
+          <Link
+            href={ROUTES.home}
+            onClick={() => handleNavTabClick(ROUTES.home)}
+            className="flex shrink-0 items-center"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/drug-mart-logo.png"
@@ -405,6 +418,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => handleNavTabClick(item.href)}
                   className={`flex items-center gap-2 border-b-2 px-3 py-3 transition ${
                     active
                       ? "border-white bg-white/10 text-white"
@@ -451,7 +465,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => handleNavTabClick(item.href)}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
                     active
                       ? "bg-[#EBF9E6] text-[#186139]"

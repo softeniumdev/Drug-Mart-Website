@@ -1,13 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingCart, Check } from "lucide-react";
 import {
   productDtoToCartProduct,
   type ProductDto,
 } from "@/models/product.model";
+import { LoginPromptModal } from "@/components/auth/login-prompt-modal";
 import { useCartStore } from "@/stores/cart-store";
 import { useFavoritesStore } from "@/stores/favorites-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { BRAND_COLORS } from "@/lib/theme";
 
 interface ProductCardProps {
@@ -19,12 +22,16 @@ export function ProductCard({
   product,
   showInStock = true,
 }: ProductCardProps) {
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
+
   const items = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
   const removeItem = useCartStore((s) => s.removeItem);
 
   const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
+  const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
 
   const isFavorite = favoriteIds.includes(product.id);
   const matchingCartItem = items.find((item) => item.productId === product.id);
@@ -34,6 +41,11 @@ export function ProductCard({
     e.preventDefault();
     e.stopPropagation();
     if (!product.inStock) return;
+
+    if (!token && !user) {
+      setLoginPromptOpen(true);
+      return;
+    }
 
     if (matchingCartItem) {
       removeItem(matchingCartItem.cartKey);
@@ -129,6 +141,11 @@ export function ProductCard({
           )}
         </button>
       </div>
+
+      <LoginPromptModal
+        isOpen={loginPromptOpen}
+        onClose={() => setLoginPromptOpen(false)}
+      />
     </Link>
   );
 }

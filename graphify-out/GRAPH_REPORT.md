@@ -1,17 +1,17 @@
 # Graph Report - drug_mart_website  (2026-12-05)
 
 ## Corpus Check
-- 62 files · ~27,195 words
+- 63 files · ~27,644 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .css 1)
 
 ## Summary
-- 378 nodes · 845 edges · 22 communities (11 shown, 11 thin omitted)
+- 383 nodes · 876 edges · 23 communities (12 shown, 11 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4111b5bb`
+- Built from commit: `250611bd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - login/page.tsx
 - navbar.tsx
 - orders.ts
-- route.ts
+- next
 - README.md
 - AGENTS.md
 - Changelog
@@ -36,37 +36,38 @@
 - architecture.md
 - .serena/README.md
 - category-products-view.tsx
+- [id]/page.tsx
 - orders.ts
 - ProductModel
 
 ## God Nodes (most connected - your core abstractions)
-1. `next` - 24 edges
-2. `ROUTES` - 22 edges
-3. `react` - 21 edges
-4. `AddressModal()` - 17 edges
-5. `useAuthStore` - 17 edges
-6. `ProductCard()` - 16 edges
+1. `next` - 25 edges
+2. `react` - 23 edges
+3. `ROUTES` - 23 edges
+4. `useAuthStore` - 23 edges
+5. `ProductCard()` - 18 edges
+6. `AddressModal()` - 17 edges
 7. `resolveMediaUrl()` - 16 edges
 8. `compilerOptions` - 16 edges
-9. `useCartStore` - 15 edges
-10. `BRAND_COLORS` - 14 edges
+9. `BRAND_COLORS` - 15 edges
+10. `useCartStore` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `CartPage()` --calls--> `useCartStore`  [EXTRACTED]
-  src/app/cart/page.tsx → src/stores/cart-store.ts
-- `CheckoutPage()` --calls--> `formatPKR()`  [EXTRACTED]
-  src/app/checkout/page.tsx → src/lib/constants.ts
-- `CheckoutPage()` --calls--> `useAuthStore`  [EXTRACTED]
-  src/app/checkout/page.tsx → src/stores/auth-store.ts
-- `CheckoutPage()` --calls--> `useCartStore`  [EXTRACTED]
-  src/app/checkout/page.tsx → src/stores/cart-store.ts
 - `CheckoutPage()` --calls--> `useLocationStore`  [EXTRACTED]
   src/app/checkout/page.tsx → src/stores/location-store.ts
+- `handlePlaceOrder()` --calls--> `createOrder()`  [EXTRACTED]
+  src/app/checkout/page.tsx → src/services/api/orders.ts
+- `FavoritesPage()` --calls--> `fetchProducts()`  [EXTRACTED]
+  src/app/favorites/page.tsx → src/services/api/catalog.ts
+- `RootLayout()` --calls--> `Navbar()`  [EXTRACTED]
+  src/app/layout.tsx → src/components/layout/navbar.tsx
+- `LoginFormContent()` --calls--> `useAuthStore`  [EXTRACTED]
+  src/app/login/page.tsx → src/stores/auth-store.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (22 total, 11 thin omitted)
+## Communities (23 total, 11 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.07
@@ -81,36 +82,40 @@ Cohesion: 0.09
 Nodes (21): app, backend_api, framework, path, port, runtime, styling, backend (+13 more)
 
 ### Community 3 - "login/page.tsx"
-Cohesion: 0.12
-Nodes (28): LoginFormContent(), handleEmailLogin(), handleForgotSubmit(), handleGoogleLogin(), LoginPage(), ProfilePage(), handleLogout(), handleSaveProfile() (+20 more)
+Cohesion: 0.14
+Nodes (22): LoginFormContent(), handleEmailLogin(), handleForgotSubmit(), handleGoogleLogin(), LoginPage(), SignupFormContent(), handleGoogleSignup(), handleSignup() (+14 more)
 
 ### Community 4 - "navbar.tsx"
-Cohesion: 0.08
-Nodes (33): manrope, metadata, RootLayout(), AddressModal(), handleDeleteSaved(), handleSaveAddress(), handleSelectSaved(), AddressModalProps (+25 more)
+Cohesion: 0.09
+Nodes (28): AddressModal(), handleDeleteSaved(), handleSaveAddress(), handleSelectSaved(), AddressModalProps, CITIES, LABELS, NAV_ITEMS (+20 more)
 
 ### Community 5 - "orders.ts"
-Cohesion: 0.19
-Nodes (14): resolveMediaUrl(), CartState, computeEffectivePrice(), useCartStore, Address, Banner, Brand, CartItem (+6 more)
+Cohesion: 0.21
+Nodes (12): CartState, computeEffectivePrice(), Address, Banner, Brand, CartItem, Category, Order (+4 more)
 
-### Community 6 - "route.ts"
-Cohesion: 0.67
-Nodes (3): extractGoogleDetails(), GeocodePayload, GET()
+### Community 6 - "next"
+Cohesion: 0.13
+Nodes (13): nextConfig, next, extractGoogleDetails(), GeocodePayload, GET(), manrope, metadata, RootLayout() (+5 more)
 
 ### Community 7 - "README.md"
 Cohesion: 0.50
 Nodes (3): Deploy on Vercel, Getting Started, Learn More
 
 ### Community 19 - "category-products-view.tsx"
-Cohesion: 0.11
-Nodes (39): nextConfig, lucide-react, next, react, CartPage(), FavoritesPage(), OffersContent(), OffersPage() (+31 more)
+Cohesion: 0.17
+Nodes (27): lucide-react, react, CartPage(), CheckoutPage(), handlePlaceOrder(), FavoritesPage(), LoginPromptInner(), LoginPromptModal() (+19 more)
+
+### Community 20 - "[id]/page.tsx"
+Cohesion: 0.13
+Nodes (9): OffersContent(), OffersPage(), ProductDetailContent(), ProductDetailPage(), ProductDetailPageProps, ProductModel, fetchProductById(), fetchProducts() (+1 more)
 
 ### Community 21 - "orders.ts"
 Cohesion: 0.06
-Nodes (25): CheckoutPage(), handlePlaceOrder(), getStatusBadgeStyle(), OrdersPage(), handleSelectOrder(), PrescriptionsPage(), handleSubmit(), API_BASE_URL (+17 more)
+Nodes (32): getStatusBadgeStyle(), OrdersPage(), handleSelectOrder(), PrescriptionsPage(), handleSubmit(), SelectedFile, ProfilePage(), handleLogout() (+24 more)
 
 ### Community 22 - "ProductModel"
-Cohesion: 0.06
-Nodes (25): AllCategoriesGrid(), CategoriesPage(), HomeContentSection(), HomePage(), ProductsContent(), ProductsPage(), ProductsPageProps, CategoryCard() (+17 more)
+Cohesion: 0.08
+Nodes (27): AllCategoriesGrid(), CategoriesPage(), HomeContentSection(), HomePage(), ProductsContent(), ProductsPage(), ProductsPageProps, CategoryCard() (+19 more)
 
 ## Knowledge Gaps
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -118,17 +123,17 @@ Nodes (25): AllCategoriesGrid(), CategoriesPage(), HomeContentSection(), HomePag
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `category-products-view.tsx` to `package.json`, `login/page.tsx`, `navbar.tsx`, `route.ts`, `orders.ts`, `ProductModel`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `package.json`, `login/page.tsx`, `navbar.tsx`, `category-products-view.tsx`, `[id]/page.tsx`, `orders.ts`, `ProductModel`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `category-products-view.tsx` to `package.json`, `login/page.tsx`, `navbar.tsx`, `orders.ts`, `ProductModel`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
+- **Why does `react` connect `category-products-view.tsx` to `package.json`, `login/page.tsx`, `navbar.tsx`, `next`, `[id]/page.tsx`, `orders.ts`, `ProductModel`?**
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `useAuthStore` connect `login/page.tsx` to `category-products-view.tsx`, `navbar.tsx`, `orders.ts`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `useAuthStore` connect `category-products-view.tsx` to `login/page.tsx`, `navbar.tsx`, `orders.ts`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Should `project.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Should `login/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11746031746031746 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._

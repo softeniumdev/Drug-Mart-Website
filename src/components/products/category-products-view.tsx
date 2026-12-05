@@ -19,8 +19,10 @@ import {
 import type { CategoryDto } from "@/models/category.model";
 import { fetchProductsPaginated } from "@/services/api/catalog";
 import { ProductCard } from "@/components/ui/product-card";
+import { LoginPromptModal } from "@/components/auth/login-prompt-modal";
 import { useCartStore } from "@/stores/cart-store";
 import { useFavoritesStore } from "@/stores/favorites-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { BRAND_COLORS } from "@/lib/theme";
 import { ROUTES } from "@/lib/constants";
 
@@ -94,6 +96,7 @@ export function CategoryProductsView({
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [onlyInStock, setOnlyInStock] = useState(false);
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
 
   const isFirstRender = useRef(true);
 
@@ -102,6 +105,8 @@ export function CategoryProductsView({
   const removeItem = useCartStore((s) => s.removeItem);
   const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
+  const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
     setProducts(initialProducts);
@@ -382,6 +387,10 @@ export function CategoryProductsView({
                           e.preventDefault();
                           e.stopPropagation();
                           if (!product.inStock) return;
+                          if (!token && !user) {
+                            setLoginPromptOpen(true);
+                            return;
+                          }
                           if (cartItem) removeItem(cartItem.cartKey);
                           else
                             addItem(productDtoToCartProduct(product), {
@@ -464,6 +473,11 @@ export function CategoryProductsView({
           </nav>
         )}
       </div>
+
+      <LoginPromptModal
+        isOpen={loginPromptOpen}
+        onClose={() => setLoginPromptOpen(false)}
+      />
     </div>
   );
 }

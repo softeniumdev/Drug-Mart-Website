@@ -3,14 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart } from "lucide-react";
+import { Check, Heart } from "lucide-react";
 import {
   productDtoToCartProduct,
   type ProductDto,
 } from "@/models/product.model";
 import { ProductCard } from "@/components/ui/product-card";
+import { LoginPromptModal } from "@/components/auth/login-prompt-modal";
 import { useCartStore } from "@/stores/cart-store";
 import { useFavoritesStore } from "@/stores/favorites-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { BRAND_COLORS } from "@/lib/theme";
 import { formatPKR, ROUTES } from "@/lib/constants";
 
@@ -25,17 +27,18 @@ export function ProductDetailView({
 }: ProductDetailViewProps) {
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
 
   const hasStripsOption =
     product.unit.toLowerCase() === "box" && product.stripsPerBox > 1;
-  const [purchaseUnit, setPurchaseUnit] = useState<"Box" | "Strip">(
-    hasStripsOption ? "Box" : "Box"
-  );
+  const [purchaseUnit, setPurchaseUnit] = useState<"Box" | "Strip">("Box");
 
   const items = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
   const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
+  const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
 
   const isFavorite = favoriteIds.includes(product.id);
   const totalCartCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -51,16 +54,21 @@ export function ProductDetailView({
 
   const selectedUnitLabel = isStripSelected
     ? "Strip"
-    : product.unit || "Box";
+    : product.unit || "Unit";
 
   const isInCart = items.some(
     (item) =>
       item.productId === product.id &&
-      item.selectedUnit.toLowerCase() === selectedUnitLabel.toLowerCase()
+      (!hasStripsOption ||
+        item.selectedUnit.toLowerCase() === selectedUnitLabel.toLowerCase())
   );
 
   function handleAddToCart() {
     if (!product.inStock) return;
+    if (!token && !user) {
+      setLoginPromptOpen(true);
+      return;
+    }
     addItem(productDtoToCartProduct(product), {
       quantity,
       selectedUnit: selectedUnitLabel,
@@ -260,26 +268,39 @@ export function ProductDetailView({
                 type="button"
                 onClick={handleAddToCart}
                 disabled={!product.inStock}
-                className="flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-full px-6 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
-                style={{ backgroundColor: BRAND_COLORS.primaryGreen }}
+                className={`flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-full px-6 text-sm font-bold shadow-sm transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-base ${
+                  isInCart
+                    ? "border-2 border-[#186139] bg-[#EBF9E6] text-[#186139] hover:bg-[#DCEADC]"
+                    : "bg-[#186139] text-white hover:opacity-95"
+                }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/icons/mobile-cart.svg"
-                  alt=""
-                  className="h-5 w-5 brightness-0 invert"
-                />
-                <span>
-                  {!product.inStock
-                    ? "Out of Stock"
-                    : isInCart
-                      ? `Added to Cart • ${formattedTotalPrice}`
-                      : `Add to Cart • ${formattedTotalPrice}`}
-                </span>
+                {!product.inStock ? (
+                  <span>Out of Stock</span>
+                ) : isInCart ? (
+                  <>
+                    <Check className="h-5 w-5 shrink-0" strokeWidth={2.5} />
+                    <span>Added to Cart</span>
+                  </>
+                ) : (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/icons/mobile-cart.svg"
+                      alt=""
+                      className="h-5 w-5 brightness-0 invert"
+                    />
+                    <span>Add to Cart • {formattedTotalPrice}</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
         </div>
+
+        <LoginPromptModal
+          isOpen={loginPromptOpen}
+          onClose={() => setLoginPromptOpen(false)}
+        />
 
         {/* Info Section Cards (Description & Dosage / Formula) matching ProductInfoSectionCard */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
