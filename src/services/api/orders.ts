@@ -7,6 +7,10 @@ import {
 } from "@/models/prescription.model";
 
 export async function createOrder(payload: {
+  customer_id?: string;
+  customer_name: string;
+  customer_email?: string;
+  customer_phone: string;
   items: {
     product_id: string;
     name: string;
@@ -15,6 +19,8 @@ export async function createOrder(payload: {
     price: number;
   }[];
   delivery_address: string;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
   payment_method: string;
   coupon_code?: string;
   notes?: string;

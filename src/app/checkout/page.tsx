@@ -17,19 +17,28 @@ export default function CheckoutPage() {
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
   const savedLocationAddress = useLocationStore((s) => s.address);
+  const savedLat = useLocationStore((s) => s.latitude);
+  const savedLng = useLocationStore((s) => s.longitude);
 
+  const [customerName, setCustomerName] = useState(user?.name || "");
+  const [customerPhone, setCustomerPhone] = useState(user?.phone || "");
   const [address, setAddress] = useState(savedLocationAddress || "");
+  const [notes, setNotes] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("COD");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [placedOrderCode, setPlacedOrderCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user?.name && !customerName) setCustomerName(user.name);
+    if (user?.phone && !customerPhone) setCustomerPhone(user.phone);
+  }, [user, customerName, customerPhone]);
 
   useEffect(() => {
     if (savedLocationAddress && !address) {
       setAddress(savedLocationAddress);
     }
   }, [savedLocationAddress, address]);
-  const [notes, setNotes] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("Cash on Delivery");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [placedOrderCode, setPlacedOrderCode] = useState<string | null>(null);
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -38,6 +47,14 @@ export default function CheckoutPage() {
 
   async function handlePlaceOrder(e: React.FormEvent) {
     e.preventDefault();
+    if (!customerName.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!customerPhone.trim()) {
+      setError("Please enter your phone number.");
+      return;
+    }
     if (!address.trim()) {
       setError("Please enter your delivery address.");
       return;
@@ -47,6 +64,10 @@ export default function CheckoutPage() {
     setError(null);
     try {
       const res = await createOrder({
+        customer_id: user?.id,
+        customer_name: customerName.trim(),
+        customer_email: user?.email || undefined,
+        customer_phone: customerPhone.trim(),
         items: items.map((item) => ({
           product_id: item.productId,
           name: item.name,
@@ -55,6 +76,8 @@ export default function CheckoutPage() {
           price: item.unitPrice,
         })),
         delivery_address: address.trim(),
+        delivery_latitude: savedLat,
+        delivery_longitude: savedLng,
         payment_method: paymentMethod,
         notes: notes.trim() || undefined,
       });
@@ -86,7 +109,10 @@ export default function CheckoutPage() {
             Order Placed Successfully!
           </h1>
           <p className="mt-2 text-sm text-[#666666]">
-            Order <span className="font-bold text-[#186139]">#{placedOrderCode}</span>{" "}
+            Order{" "}
+            <span className="font-bold text-[#186139]">
+              #{placedOrderCode}
+            </span>{" "}
             has been received and is being prepared.
           </p>
           <div className="mt-6 flex flex-col gap-3">
@@ -132,7 +158,7 @@ export default function CheckoutPage() {
               Please login to place your order and track it in Order History.
             </span>
             <Link
-              href={ROUTES.login}
+              href={`${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.checkout)}`}
               className="rounded-full bg-[#186139] px-4 py-1.5 text-xs font-bold text-white"
             >
               Login
@@ -146,8 +172,38 @@ export default function CheckoutPage() {
         >
           <div className="space-y-4 rounded-[24px] bg-white p-6 shadow-xs md:col-span-7">
             <h2 className="text-base font-bold text-[#212121]">
-              Delivery Details
+              Customer &amp; Delivery Details
             </h2>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[#666666]">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Enter your full name"
+                  className="w-full rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] p-3 text-sm text-[#212121] outline-none focus:border-[#186139]"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[#666666]">
+                  Phone Number *
+                </label>
+                <input
+                  type="tel"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="03XX-XXXXXXX"
+                  className="w-full rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] p-3 text-sm text-[#212121] outline-none focus:border-[#186139]"
+                  required
+                />
+              </div>
+            </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-[#666666]">
@@ -172,7 +228,7 @@ export default function CheckoutPage() {
                 onChange={(e) => setPaymentMethod(e.target.value)}
                 className="w-full rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] p-3 text-sm text-[#212121] outline-none focus:border-[#186139]"
               >
-                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="COD">Cash on Delivery (COD)</option>
               </select>
             </div>
 
@@ -216,7 +272,7 @@ export default function CheckoutPage() {
               ))}
             </div>
 
-            <div className="border-t border-[#F0F0F0] pt-3 flex items-center justify-between">
+            <div className="flex items-center justify-between border-t border-[#F0F0F0] pt-3">
               <span className="text-sm font-bold text-[#212121]">Total</span>
               <span
                 className="text-xl font-extrabold"
