@@ -25,6 +25,26 @@ export interface AddressDto {
   formattedSummary: string;
 }
 
+/**
+ * Joins address parts into one line without repeating any piece.
+ * Map-geocoded text often repeats the area and city ("Gulshanabad, Gulshanabad,
+ * Rawalpindi, Rawalpindi"), and line 2 / city may already be inside line 1.
+ */
+export function formatAddressParts(parts: Array<string | null | undefined>): string {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of parts) {
+    for (const raw of (part ?? "").split(",")) {
+      const piece = raw.trim();
+      const key = piece.toLowerCase();
+      if (!piece || seen.has(key)) continue;
+      seen.add(key);
+      out.push(piece);
+    }
+  }
+  return out.join(", ");
+}
+
 export class AddressModel {
   readonly id: string;
   readonly label: string;
@@ -59,10 +79,7 @@ export class AddressModel {
   }
 
   get formattedSummary(): string {
-    return [this.addressLine1, this.addressLine2, this.city]
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .join(", ");
+    return formatAddressParts([this.addressLine1, this.addressLine2, this.city]);
   }
 
   static fromJson(raw: AddressApiPayload): AddressModel {

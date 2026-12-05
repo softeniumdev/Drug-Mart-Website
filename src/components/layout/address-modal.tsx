@@ -16,7 +16,7 @@ import {
   fetchUserAddresses,
   setDefaultUserAddress,
 } from "@/services/api/addresses";
-import type { AddressDto } from "@/models/address.model";
+import { formatAddressParts, type AddressDto } from "@/models/address.model";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   reverseGeocodeDetailed,
@@ -30,6 +30,8 @@ import { BRAND_COLORS } from "@/lib/theme";
 interface AddressModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Show the saved-address list above the form. Checkout hides it (it lists them itself). */
+  showSavedAddresses?: boolean;
 }
 
 const LABELS = ["Home", "Work", "Other"] as const;
@@ -50,7 +52,11 @@ const CITIES = [
 const DEFAULT_LAT = 33.6844;
 const DEFAULT_LNG = 73.0479;
 
-export function AddressModal({ isOpen, onClose }: AddressModalProps) {
+export function AddressModal({
+  isOpen,
+  onClose,
+  showSavedAddresses = true,
+}: AddressModalProps) {
   const token = useAuthStore((s) => s.token);
   const user = useAuthStore((s) => s.user);
 
@@ -88,7 +94,7 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
   const markerInstanceRef = useRef<google.maps.Marker | null>(null);
 
   const loadSavedAddresses = useCallback(async () => {
-    if (!token) {
+    if (!token || !showSavedAddresses) {
       setSavedAddresses([]);
       return;
     }
@@ -101,7 +107,7 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
     } finally {
       setIsLoadingSaved(false);
     }
-  }, [token]);
+  }, [token, showSavedAddresses]);
 
   const handlePinMoved = useCallback(async (lat: number, lng: number) => {
     setMapLat(lat);
@@ -288,7 +294,7 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
 
     const line1 = `${houseNo.trim()}, ${building.trim()}`;
     const line2 = searchQuery.trim();
-    const fullSummary = [line1, city.trim()].filter(Boolean).join(", ");
+    const fullSummary = formatAddressParts([line1, line2, city.trim()]);
 
     setIsSaving(true);
     setFormError(null);
@@ -362,7 +368,7 @@ export function AddressModal({ isOpen, onClose }: AddressModalProps) {
 
         <div className="max-h-[85vh] space-y-4 overflow-y-auto pr-0.5">
           {/* Saved Addresses from Mobile / Backend */}
-          {token && (isLoadingSaved || savedAddresses.length > 0) && (
+          {showSavedAddresses && token && (isLoadingSaved || savedAddresses.length > 0) && (
             <div className="space-y-1.5">
               <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#186139]">
                 Saved Addresses
