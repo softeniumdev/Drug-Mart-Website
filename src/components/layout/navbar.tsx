@@ -17,7 +17,6 @@ import { fetchCategories } from "@/services/api/catalog";
 import { fetchUserAddresses } from "@/services/api/addresses";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
-import { useFavoritesStore } from "@/stores/favorites-store";
 import {
   isCoordinateString,
   useLocationStore,
@@ -49,7 +48,6 @@ export function Navbar() {
   const [categories, setCategories] = useState<CategoryModel[]>([]);
 
   const items = useCartStore((s) => s.items);
-  const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
   const clearAuth = useAuthStore((s) => s.clearAuth);
@@ -66,7 +64,6 @@ export function Navbar() {
   const setLocation = useLocationStore((s) => s.setLocation);
 
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const favoriteCount = favoriteIds.length;
 
   useEffect(() => {
     fetchCategories()
@@ -235,11 +232,6 @@ export function Navbar() {
               title="Favorites"
             >
               <Heart className="h-5 w-5" strokeWidth={2} />
-              {favoriteCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-extrabold text-[#186139]">
-                  {favoriteCount}
-                </span>
-              )}
             </Link>
 
             {/* Cart Icon */}

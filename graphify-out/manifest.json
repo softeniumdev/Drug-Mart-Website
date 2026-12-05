@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/navbar.tsx": {
-    "mtime": 1796404784.776495,
-    "seen": 1796404845.683947,
-    "ast_hash": "5551f75c97a38b0678ad8967018a24ec",
+    "mtime": 1796470661.2476375,
+    "seen": 1796470668.421665,
+    "ast_hash": "9b1d9d066a0c5b4f49913097d5cf8f9f",
     "semantic_hash": ""
   },
   "src/components/ui/product-card.tsx": {

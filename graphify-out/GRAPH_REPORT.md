@@ -1,17 +1,17 @@
-# Graph Report - drug_mart_website  (2026-12-04)
+# Graph Report - drug_mart_website  (2026-12-05)
 
 ## Corpus Check
-- 62 files · ~27,050 words
+- 62 files · ~27,011 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .ico 1, .css 1)
 
 ## Summary
-- 378 nodes · 848 edges · 22 communities (11 shown, 11 thin omitted)
+- 378 nodes · 845 edges · 22 communities (11 shown, 11 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c7d1400c`
+- Built from commit: `1b4dac68`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -86,7 +86,7 @@ Nodes (28): LoginFormContent(), handleEmailLogin(), handleForgotSubmit(), handle
 
 ### Community 4 - "navbar.tsx"
 Cohesion: 0.08
-Nodes (32): manrope, metadata, RootLayout(), AddressModal(), handleDeleteSaved(), handleSaveAddress(), handleSelectSaved(), AddressModalProps (+24 more)
+Nodes (33): manrope, metadata, RootLayout(), AddressModal(), handleDeleteSaved(), handleSaveAddress(), handleSelectSaved(), AddressModalProps (+25 more)
 
 ### Community 5 - "orders.ts"
 Cohesion: 0.19
@@ -106,7 +106,7 @@ Nodes (39): nextConfig, lucide-react, next, react, CartPage(), FavoritesPage(), 
 
 ### Community 21 - "orders.ts"
 Cohesion: 0.06
-Nodes (26): CheckoutPage(), handlePlaceOrder(), getStatusBadgeStyle(), OrdersPage(), handleSelectOrder(), PrescriptionsPage(), handleSubmit(), API_BASE_URL (+18 more)
+Nodes (25): CheckoutPage(), handlePlaceOrder(), getStatusBadgeStyle(), OrdersPage(), handleSelectOrder(), PrescriptionsPage(), handleSubmit(), API_BASE_URL (+17 more)
 
 ### Community 22 - "ProductModel"
 Cohesion: 0.06
@@ -127,7 +127,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `useAuthStore` connect `login/page.tsx` to `category-products-view.tsx`, `navbar.tsx`, `orders.ts`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `project.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Should `login/page.tsx` be split into smaller, more focused modules?**
