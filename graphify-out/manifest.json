@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "src/app/checkout/page.tsx": {
-    "mtime": 1796473966.187836,
-    "seen": 1796473989.835596,
-    "ast_hash": "3e9a58c18733e4016ae9b9f05619d264",
+    "mtime": 1796483387.0827553,
+    "seen": 1796483399.733769,
+    "ast_hash": "339269991d5e583f1698edea032c3b15",
     "semantic_hash": ""
   },
   "src/app/orders/page.tsx": {
