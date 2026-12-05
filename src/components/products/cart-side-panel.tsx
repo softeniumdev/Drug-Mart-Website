@@ -4,19 +4,24 @@ import Link from "next/link";
 import { useCartStore } from "@/stores/cart-store";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
+import { useDeliveryFee } from "@/hooks/use-delivery-fee";
 
 export function CartSidePanel() {
   const items = useCartStore((s) => s.items);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  if (items.length === 0) return null;
-
   const totalItemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
     0
   );
+  const { deliveryFee, isLoading: isLoadingDelivery } = useDeliveryFee(
+    items,
+    subtotal
+  );
+
+  if (items.length === 0) return null;
 
   return (
     <aside className="w-full shrink-0 lg:sticky lg:top-28 lg:w-[360px] xl:w-[400px]">
@@ -109,7 +114,17 @@ export function CartSidePanel() {
           </div>
           <div className="flex items-center justify-between text-[#666666]">
             <span>Delivery Fee</span>
-            <span className="font-bold text-[#186139]">FREE</span>
+            <span
+              className={`font-bold ${
+                deliveryFee === 0 ? "text-[#186139]" : "text-[#212121]"
+              }`}
+            >
+              {isLoadingDelivery
+                ? "…"
+                : deliveryFee === 0
+                  ? "FREE"
+                  : formatPKR(deliveryFee)}
+            </span>
           </div>
           <div className="flex items-center justify-between border-t border-dashed border-[#E5E7EB] pt-2.5">
             <span className="font-bold text-[#212121]">Amount Payable</span>
@@ -117,7 +132,7 @@ export function CartSidePanel() {
               className="text-lg font-extrabold"
               style={{ color: BRAND_COLORS.primaryGreen }}
             >
-              {formatPKR(subtotal)}
+              {formatPKR(subtotal + deliveryFee)}
             </span>
           </div>
 

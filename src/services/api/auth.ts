@@ -15,6 +15,8 @@ export interface SocialAuthPayload {
   photo_url?: string | null;
   phone?: string | null;
   firebase_uid?: string;
+  /** Firebase ID token; the backend verifies identity from this. */
+  id_token?: string;
 }
 
 export async function login(email: string, password: string) {

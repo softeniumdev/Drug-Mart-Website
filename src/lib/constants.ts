@@ -8,6 +8,24 @@ export const ORIGIN_URL =
 export const PRIVACY_POLICY_URL =
   "https://www.freeprivacypolicy.com/live/d17cbf3e-d741-4847-93ad-f330b6bb43b5";
 
+/** Public site URL, used for SEO (canonical URLs, sitemap, Open Graph). */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://drugmart.store"
+).replace(/\/+$/, "");
+
+export const SITE_NAME = "Drug Mart";
+
+export const CONTACT_INFO = {
+  ceo: "M. Basit Ali (C.E.O)",
+  address:
+    "Shaheen Center, Ground Floor, Bostan Khan Road Chaklala Scheme-III Rwp.",
+  phones: [
+    { display: "+92 304 1222636", tel: "+923041222636" },
+    { display: "+92 312 1322636", tel: "+923121322636" },
+  ],
+  email: "drugmart.pharmacyscheme3@gmail.com",
+} as const;
+
 export const ROUTES = {
   home: "/",
   about: "/about",

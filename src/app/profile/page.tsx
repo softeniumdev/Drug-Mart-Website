@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
-import { getMe, logout, updateProfile } from "@/services/api/auth";
+import { Loader2, LogOut, Trash2, TriangleAlert } from "lucide-react";
+import { deleteAccount, getMe, logout, updateProfile } from "@/services/api/auth";
+import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { resolveMediaUrl, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
@@ -26,6 +27,11 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const clearCart = useCartStore((s) => s.clearCart);
 
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -118,6 +124,28 @@ export default function ProfilePage() {
     }
     clearAuth();
     router.push(ROUTES.home);
+  }
+
+  async function handleDeleteAccount() {
+    if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
+      setDeleteError('Please type "DELETE" to confirm.');
+      return;
+    }
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteAccount();
+      clearCart();
+      clearAuth();
+      router.push(ROUTES.home);
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error
+          ? err.message
+          : "Could not delete your account. Please try again."
+      );
+      setIsDeleting(false);
+    }
   }
 
   const avatarSrc =
@@ -318,7 +346,99 @@ export default function ProfilePage() {
             </form>
           </div>
         )}
+
+        {user && (
+          <div className="rounded-[24px] border border-red-100 bg-white p-5 shadow-[0_2px_9px_rgba(224,224,224,0.3)] sm:p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-sm font-bold text-[#1B1A1F] sm:text-base">
+                  Delete Account
+                </h2>
+                <p className="mt-1 text-xs text-[#666666]">
+                  Permanently delete your Drug Mart account and personal data.
+                  This cannot be undone.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteConfirmText("");
+                  setDeleteError(null);
+                  setIsDeleteOpen(true);
+                }}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#D32F2F] px-5 py-2.5 text-xs font-bold text-[#D32F2F] transition hover:bg-red-50 sm:text-sm"
+              >
+                <Trash2 className="h-4 w-4" />
+                Delete Account
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {isDeleteOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+        >
+          <div className="w-full max-w-md rounded-[24px] bg-white p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-[#D32F2F]">
+                <TriangleAlert className="h-5 w-5" />
+              </div>
+              <div>
+                <h3
+                  id="delete-account-title"
+                  className="text-base font-bold text-[#1B1A1F]"
+                >
+                  Delete your account?
+                </h3>
+                <p className="mt-1 text-sm text-[#666666]">
+                  Your profile, saved addresses and login will be removed
+                  permanently. Type <strong>DELETE</strong> to confirm.
+                </p>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="DELETE"
+              autoFocus
+              className="mt-4 h-11 w-full rounded-xl border border-[#E2E8E2] bg-[#FAFBF9] px-3.5 text-sm font-semibold text-[#212121] outline-none focus:border-[#D32F2F] focus:ring-2 focus:ring-[#D32F2F]/15"
+            />
+
+            {deleteError && (
+              <p className="mt-3 rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-[#D32F2F]">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setIsDeleteOpen(false)}
+                disabled={isDeleting}
+                className="flex-1 rounded-full border border-[#E5E7EB] py-3 text-sm font-bold text-[#4B5563] transition hover:bg-[#F7F6F4] disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDeleteAccount()}
+                disabled={isDeleting}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#D32F2F] py-3 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60"
+              >
+                {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isDeleting ? "Deleting..." : "Delete Permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

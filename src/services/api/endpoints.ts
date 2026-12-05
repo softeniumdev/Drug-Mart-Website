@@ -32,6 +32,9 @@ export const API_ENDPOINTS = {
   coupons: {
     validate: "/coupons/validate",
   },
+  delivery: {
+    config: "/delivery/config",
+  },
   prescriptions: {
     upload: "/prescriptions",
     myPrescriptions: "/prescriptions/my-prescriptions",

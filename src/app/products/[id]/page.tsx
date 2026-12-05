@@ -1,12 +1,95 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { fetchProductById, fetchProducts } from "@/services/api/catalog";
 import { ProductDetailView } from "@/components/products/product-detail-view";
 import type { ProductDto } from "@/models/product.model";
-import { ROUTES } from "@/lib/constants";
+import { ROUTES, SITE_NAME, SITE_URL } from "@/lib/constants";
 
 interface ProductDetailPageProps {
   params: Promise<{ id: string }>;
+}
+
+function truncate(text: string, max: number) {
+  const clean = text.replace(/\s+/g, " ").trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+export async function generateMetadata({
+  params,
+}: ProductDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const decodedId = decodeURIComponent(id);
+  try {
+    const product = await fetchProductById(decodedId);
+    if (!product) {
+      return { title: "Product Not Found", robots: { index: false } };
+    }
+    const dto = product.toDto();
+    const description = truncate(
+      dto.description ||
+        `Buy ${dto.name}${dto.formula ? ` (${dto.formula})` : ""}${
+          dto.brandName ? ` by ${dto.brandName}` : ""
+        } online at ${SITE_NAME}. ${dto.formattedPrice}. Fast doorstep delivery.`,
+      160
+    );
+    const path = ROUTES.productDetail(encodeURIComponent(dto.id));
+    return {
+      title: dto.name,
+      description,
+      alternates: { canonical: path },
+      openGraph: {
+        type: "website",
+        url: path,
+        title: `${dto.name} | ${SITE_NAME}`,
+        description,
+        images: dto.resolvedImageUrl
+          ? [{ url: dto.resolvedImageUrl, alt: dto.name }]
+          : undefined,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: dto.name,
+        description,
+        images: dto.resolvedImageUrl ? [dto.resolvedImageUrl] : undefined,
+      },
+    };
+  } catch {
+    return { title: "Medicine Details" };
+  }
+}
+
+function ProductJsonLd({ product }: { product: ProductDto }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    sku: product.sku || product.id,
+    description: product.description || undefined,
+    image: product.resolvedImageUrl ? [product.resolvedImageUrl] : undefined,
+    brand: product.brandName
+      ? { "@type": "Brand", name: product.brandName }
+      : undefined,
+    category: product.categoryName || undefined,
+    offers: {
+      "@type": "Offer",
+      url: `${SITE_URL}${ROUTES.productDetail(encodeURIComponent(product.id))}`,
+      priceCurrency: "PKR",
+      price: Number(product.effectivePrice || product.price || 0).toFixed(2),
+      availability: product.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    },
+  };
+  return (
+    <script
+      type="application/ld+json"
+      // JSON.stringify output with "<" escaped is safe to inline.
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
 }
 
 async function ProductDetailContent({
@@ -62,7 +145,10 @@ async function ProductDetailContent({
   }
 
   return (
-    <ProductDetailView product={productDto} relatedProducts={relatedDtos} />
+    <>
+      <ProductJsonLd product={productDto} />
+      <ProductDetailView product={productDto} relatedProducts={relatedDtos} />
+    </>
   );
 }
 

@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { fetchProducts } from "@/services/api/catalog";
 import { ProductCard } from "@/components/ui/product-card";
 import { ROUTES } from "@/lib/constants";
+
+export const metadata: Metadata = {
+  title: "Offers & Discounts",
+  description:
+    "Save on medicines and healthcare essentials with the latest Drug Mart offers.",
+  alternates: { canonical: "/offers" },
+};
 
 async function OffersContent() {
   let offerProducts: ReturnType<

@@ -34,6 +34,7 @@ interface CategoryProductsViewProps {
   activeCategory?: CategoryDto | null;
   categoryId?: string;
   brandId?: string;
+  brands?: { id: string; name: string }[];
   initialSearch?: string;
 }
 
@@ -82,6 +83,7 @@ export function CategoryProductsView({
   activeCategory,
   categoryId = "",
   brandId = "",
+  brands = [],
   initialSearch = "",
 }: CategoryProductsViewProps) {
   const router = useRouter();
@@ -206,6 +208,15 @@ export function CategoryProductsView({
 
   const hasCartItems = items.length > 0;
 
+  function handleBrandChange(nextBrandId: string) {
+    const params = new URLSearchParams();
+    if (categoryId) params.set("category", categoryId);
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+    if (nextBrandId) params.set("brand", nextBrandId);
+    const qs = params.toString();
+    router.push(qs ? `${ROUTES.products}?${qs}` : ROUTES.products);
+  }
+
   return (
     <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-start">
@@ -237,8 +248,26 @@ export function CategoryProductsView({
             </div>
           </div>
 
-          {/* Right Controls: In Stock filter + Grid/List Toggle */}
-          <div className="flex items-center gap-2">
+          {/* Right Controls: Brand filter, In Stock filter + Grid/List Toggle */}
+          <div className="flex flex-wrap items-center gap-2">
+            {brands.length > 0 && (
+              <label className="relative">
+                <span className="sr-only">Filter by brand</span>
+                <select
+                  value={brandId}
+                  onChange={(e) => handleBrandChange(e.target.value)}
+                  className="h-10 max-w-[180px] cursor-pointer rounded-full border border-[#E7E7E7] bg-white px-3.5 text-xs font-semibold text-[#212121] outline-none transition hover:border-[#186139] focus:border-[#186139]"
+                >
+                  <option value="">All Brands</option>
+                  {brands.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <button
               type="button"
               onClick={() => setOnlyInStock((prev) => !prev)}

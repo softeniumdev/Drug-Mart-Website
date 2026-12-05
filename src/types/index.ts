@@ -60,6 +60,8 @@ export interface CartItem {
   unitPrice: number;
   quantity: number;
   requiresPrescription: boolean;
+  /** Pharmacy branch that owns this product (sent with the order). */
+  pharmacyId?: string | null;
 }
 
 export interface User {

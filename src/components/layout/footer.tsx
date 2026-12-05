@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone, User } from "lucide-react";
-import { PRIVACY_POLICY_URL, ROUTES } from "@/lib/constants";
+import { CONTACT_INFO, PRIVACY_POLICY_URL, ROUTES } from "@/lib/constants";
 
 export function Footer() {
   return (
@@ -66,6 +66,16 @@ export function Footer() {
               </a>
             </li>
             <li>
+              <Link href={ROUTES.about} className="hover:text-[#186139]">
+                About Us
+              </Link>
+            </li>
+            <li>
+              <Link href={ROUTES.contact} className="hover:text-[#186139]">
+                Contact Us
+              </Link>
+            </li>
+            <li>
               <Link href={ROUTES.profile} className="hover:text-[#186139]">
                 My Account
               </Link>
@@ -80,39 +90,33 @@ export function Footer() {
           <ul className="mt-3 space-y-2.5 text-sm text-[#767A7D]">
             <li className="flex items-center gap-2 font-semibold text-[#212121]">
               <User className="h-4 w-4 shrink-0 text-[#186139]" />
-              <span>M. Basit Ali (C.E.O)</span>
+              <span>{CONTACT_INFO.ceo}</span>
             </li>
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#186139]" />
-              <span>
-                Shaheen Center, Ground Floor, Bostan Khan Road Chaklala
-                Scheme-III Rwp.
-              </span>
+              <span>{CONTACT_INFO.address}</span>
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-[#186139]" />
               <div className="flex flex-col">
-                <a
-                  href="tel:+923041222636"
-                  className="hover:text-[#186139] hover:underline"
-                >
-                  +92 304 1222636
-                </a>
-                <a
-                  href="tel:+923121322636"
-                  className="hover:text-[#186139] hover:underline"
-                >
-                  +92 312 1322636
-                </a>
+                {CONTACT_INFO.phones.map((p) => (
+                  <a
+                    key={p.tel}
+                    href={`tel:${p.tel}`}
+                    className="hover:text-[#186139] hover:underline"
+                  >
+                    {p.display}
+                  </a>
+                ))}
               </div>
             </li>
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 shrink-0 text-[#186139]" />
               <a
-                href="mailto:drugmart.pharmacyscheme3@gmail.com"
+                href={`mailto:${CONTACT_INFO.email}`}
                 className="break-all hover:text-[#186139] hover:underline"
               >
-                drugmart.pharmacyscheme3@gmail.com
+                {CONTACT_INFO.email}
               </a>
             </li>
           </ul>

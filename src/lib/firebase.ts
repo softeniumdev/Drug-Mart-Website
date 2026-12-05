@@ -38,12 +38,14 @@ export async function signInWithGooglePopup() {
   provider.setCustomParameters({ prompt: "select_account" });
   const result = await signInWithPopup(auth, provider);
   const user = result.user;
+  const idToken = await user.getIdToken();
   return {
     email: user.email || "",
     name: user.displayName || "Customer",
     photo_url: user.photoURL,
     phone: user.phoneNumber,
     firebase_uid: user.uid,
+    id_token: idToken,
   };
 }
 
@@ -54,11 +56,13 @@ export async function signInWithApplePopup() {
   provider.addScope("name");
   const result = await signInWithPopup(auth, provider);
   const user = result.user;
+  const idToken = await user.getIdToken();
   return {
     email: user.email || "",
     name: user.displayName || "Customer",
     photo_url: user.photoURL,
     phone: user.phoneNumber,
     firebase_uid: user.uid,
+    id_token: idToken,
   };
 }

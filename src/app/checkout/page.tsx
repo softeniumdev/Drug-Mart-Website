@@ -15,12 +15,16 @@ import {
   Phone,
   Plus,
   ShoppingBag,
+  Tag,
+  TriangleAlert,
   User,
+  X,
 } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLocationStore } from "@/stores/location-store";
-import { createOrder } from "@/services/api/orders";
+import { createOrder, validateCoupon } from "@/services/api/orders";
+import { useDeliveryFee } from "@/hooks/use-delivery-fee";
 import {
   fetchUserAddresses,
   setDefaultUserAddress,
@@ -69,6 +73,20 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placedOrderCode, setPlacedOrderCode] = useState<string | null>(null);
+
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discount: number;
+  } | null>(null);
+  const [couponMessage, setCouponMessage] = useState<{
+    text: string;
+    isError: boolean;
+  } | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [rxAcknowledged, setRxAcknowledged] = useState(false);
+
+  const hasPrescriptionItems = items.some((i) => i.requiresPrescription);
 
   useEffect(() => {
     if (user?.name && !customerName) setCustomerName(user.name);
@@ -165,9 +183,75 @@ export default function CheckoutPage() {
     (sum, item) => sum + item.unitPrice * item.quantity,
     0
   );
+  // All cart items come from one pharmacy branch; it is sent so the order reaches that branch.
+  const {
+    deliveryFee,
+    amountForFreeDelivery,
+    isLoading: isLoadingDelivery,
+    pharmacyId,
+  } = useDeliveryFee(items, subtotal);
+  const discount = appliedCoupon ? Math.min(appliedCoupon.discount, subtotal) : 0;
+  const totalPayable = Math.max(subtotal + deliveryFee - discount, 0);
+
+  // Re-check an applied coupon whenever the cart total changes (minimum order, % discounts).
+  const appliedCouponCode = appliedCoupon?.code;
+  useEffect(() => {
+    if (!appliedCouponCode) return;
+    let cancelled = false;
+    validateCoupon(appliedCouponCode, subtotal, pharmacyId).then((result) => {
+      if (cancelled) return;
+      if (result.valid) {
+        setAppliedCoupon({ code: result.code, discount: result.discountAmount });
+      } else {
+        setAppliedCoupon(null);
+        setCouponMessage({ text: result.message, isError: true });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [appliedCouponCode, subtotal, pharmacyId]);
+
+  async function handleApplyCoupon() {
+    const code = couponInput.trim();
+    if (!code) {
+      setCouponMessage({ text: "Please enter a coupon code.", isError: true });
+      return;
+    }
+    setIsApplyingCoupon(true);
+    setCouponMessage(null);
+    const result = await validateCoupon(code, subtotal, pharmacyId);
+    setIsApplyingCoupon(false);
+    if (result.valid) {
+      setAppliedCoupon({ code: result.code, discount: result.discountAmount });
+      setCouponInput("");
+      setCouponMessage({
+        text: `${result.code} applied — you save ${formatPKR(result.discountAmount)}.`,
+        isError: false,
+      });
+    } else {
+      setAppliedCoupon(null);
+      setCouponMessage({ text: result.message, isError: true });
+    }
+  }
+
+  function handleRemoveCoupon() {
+    setAppliedCoupon(null);
+    setCouponMessage(null);
+  }
 
   async function handlePlaceOrder(e: React.FormEvent) {
     e.preventDefault();
+    if (!token) {
+      router.push(
+        `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.checkout)}`
+      );
+      return;
+    }
+    if (items.length === 0) {
+      setError("Your cart is empty.");
+      return;
+    }
     if (!customerName.trim()) {
       setError("Please enter your full name.");
       return;
@@ -178,6 +262,12 @@ export default function CheckoutPage() {
     }
     if (!address.trim()) {
       setError("Please select or enter your delivery address.");
+      return;
+    }
+    if (hasPrescriptionItems && !rxAcknowledged) {
+      setError(
+        "Your cart has prescription medicines. Please confirm you will provide a valid prescription."
+      );
       return;
     }
 
@@ -193,6 +283,7 @@ export default function CheckoutPage() {
           product_id: item.productId,
           name: item.name,
           type: item.selectedUnit,
+          unit: item.selectedUnit,
           quantity: item.quantity,
           price: item.unitPrice,
         })),
@@ -200,6 +291,8 @@ export default function CheckoutPage() {
         delivery_latitude: deliveryLat,
         delivery_longitude: deliveryLng,
         payment_method: paymentMethod,
+        pharmacy_id: pharmacyId || undefined,
+        coupon_code: appliedCoupon?.code,
         notes: notes.trim() || undefined,
       });
       const code = res.order?.orderCode || res.order?.id || "Confirmed";
@@ -232,7 +325,7 @@ export default function CheckoutPage() {
           <p className="mt-2 text-sm text-[#666666]">
             Order{" "}
             <span className="font-bold text-[#186139]">
-              #{placedOrderCode}
+              {placedOrderCode.startsWith("#") ? placedOrderCode : `#${placedOrderCode}`}
             </span>{" "}
             has been received and is being prepared.
           </p>
@@ -645,6 +738,64 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
+                <div className="mt-5 border-t border-[#F0F0F0] pt-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#666666]">
+                    <Tag className="h-3.5 w-3.5" /> Coupon Code
+                  </p>
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between rounded-xl border border-[#186139]/30 bg-[#F4FAF3] px-3.5 py-2.5">
+                      <span className="text-sm font-bold text-[#186139]">
+                        {appliedCoupon.code}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        aria-label="Remove coupon"
+                        className="flex items-center gap-1 text-xs font-bold text-[#D32F2F] hover:underline"
+                      >
+                        <X className="h-3.5 w-3.5" /> Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            void handleApplyCoupon();
+                          }
+                        }}
+                        placeholder="Enter coupon code"
+                        className="h-11 min-w-0 flex-1 rounded-xl border border-[#E2E8E2] bg-[#FAFBF9] px-3.5 text-sm font-semibold uppercase text-[#212121] outline-none transition focus:border-[#186139] focus:bg-white focus:ring-2 focus:ring-[#186139]/15"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleApplyCoupon()}
+                        disabled={isApplyingCoupon || items.length === 0}
+                        className="h-11 shrink-0 rounded-xl bg-[#186139] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-50"
+                      >
+                        {isApplyingCoupon ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          "Apply"
+                        )}
+                      </button>
+                    </div>
+                  )}
+                  {couponMessage && (
+                    <p
+                      className={`mt-2 text-xs font-semibold ${
+                        couponMessage.isError ? "text-[#D32F2F]" : "text-[#186139]"
+                      }`}
+                    >
+                      {couponMessage.text}
+                    </p>
+                  )}
+                </div>
+
                 <div className="mt-5 space-y-2.5 border-t border-[#F0F0F0] pt-4 text-sm">
                   <div className="flex items-center justify-between text-[#666666]">
                     <span>Subtotal</span>
@@ -655,12 +806,38 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between text-[#666666]">
                     <div className="flex items-center gap-2">
                       <span>Delivery Fee</span>
-                      <span className="rounded-md bg-[#EBF9E6] px-2 py-0.5 text-[10px] font-bold text-[#186139]">
-                        FREE
+                      {!isLoadingDelivery && deliveryFee === 0 && (
+                        <span className="rounded-md bg-[#EBF9E6] px-2 py-0.5 text-[10px] font-bold text-[#186139]">
+                          FREE
+                        </span>
+                      )}
+                    </div>
+                    {isLoadingDelivery ? (
+                      <span className="h-4 w-14 animate-pulse rounded bg-[#EEF2EE]" />
+                    ) : (
+                      <span
+                        className={`font-semibold ${
+                          deliveryFee === 0 ? "text-[#186139]" : "text-[#212121]"
+                        }`}
+                      >
+                        {formatPKR(deliveryFee)}
+                      </span>
+                    )}
+                  </div>
+                  {amountForFreeDelivery > 0 && (
+                    <p className="rounded-lg bg-[#F4FAF3] px-3 py-2 text-xs font-medium text-[#186139]">
+                      Add {formatPKR(amountForFreeDelivery)} more to get free
+                      delivery.
+                    </p>
+                  )}
+                  {discount > 0 && appliedCoupon && (
+                    <div className="flex items-center justify-between text-[#666666]">
+                      <span>Discount ({appliedCoupon.code})</span>
+                      <span className="font-semibold text-[#186139]">
+                        − {formatPKR(discount)}
                       </span>
                     </div>
-                    <span className="font-semibold text-[#186139]">Rs. 0</span>
-                  </div>
+                  )}
                   <div className="flex items-center justify-between border-t border-dashed border-[#E5E7EB] pt-3">
                     <span className="text-base font-bold text-[#212121]">
                       Total Payable
@@ -669,10 +846,43 @@ export default function CheckoutPage() {
                       className="text-2xl font-extrabold"
                       style={{ color: BRAND_COLORS.primaryGreen }}
                     >
-                      {formatPKR(subtotal)}
+                      {formatPKR(totalPayable)}
                     </span>
                   </div>
                 </div>
+
+                {hasPrescriptionItems && (
+                  <div className="mt-5 rounded-2xl border border-[#F5D58A] bg-[#FFF8E6] p-3.5 text-xs text-[#7A5600]">
+                    <div className="flex items-start gap-2">
+                      <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div className="space-y-2">
+                        <p className="font-semibold">
+                          Some medicines in your cart need a doctor&apos;s
+                          prescription. A pharmacist will verify it before
+                          dispatch.
+                        </p>
+                        <Link
+                          href={ROUTES.prescriptions}
+                          className="inline-block font-bold text-[#186139] underline"
+                        >
+                          Upload prescription
+                        </Link>
+                        <label className="flex cursor-pointer items-start gap-2 font-medium">
+                          <input
+                            type="checkbox"
+                            checked={rxAcknowledged}
+                            onChange={(e) => setRxAcknowledged(e.target.checked)}
+                            className="mt-0.5 h-4 w-4 accent-[#186139]"
+                          />
+                          <span>
+                            I have uploaded or will show a valid prescription to
+                            the rider.
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <button
                   type="submit"
@@ -681,7 +891,9 @@ export default function CheckoutPage() {
                 >
                   {isSubmitting
                     ? "Placing Order..."
-                    : "Confirm & Place Order"}
+                    : !token
+                      ? "Login to Place Order"
+                      : `Confirm & Place Order · ${formatPKR(totalPayable)}`}
                 </button>
               </div>
             </div>

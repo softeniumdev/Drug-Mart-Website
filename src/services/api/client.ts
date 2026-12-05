@@ -19,11 +19,57 @@ function getStoredToken(): string | null {
   }
 }
 
+export const AUTH_UNAUTHORIZED_EVENT = "drugmart:unauthorized";
+export const AUTH_TOKEN_REFRESHED_EVENT = "drugmart:token-refreshed";
+
+function isAuthFailure(status: number, message: string) {
+  return (
+    status === 401 ||
+    (status === 403 && /invalid or expired token/i.test(message))
+  );
+}
+
+let refreshInFlight: Promise<string | null> | null = null;
+
+/** Exchanges an expired (but validly signed) JWT for a fresh one. */
+async function refreshToken(expiredToken: string): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/auth/refresh-token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: expiredToken }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          token?: string;
+          data?: { token?: string };
+        };
+        const fresh = data.token || data.data?.token || null;
+        if (res.ok && fresh && typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent(AUTH_TOKEN_REFRESHED_EVENT, { detail: fresh })
+          );
+        }
+        return res.ok ? fresh : null;
+      } catch {
+        return null;
+      } finally {
+        setTimeout(() => {
+          refreshInFlight = null;
+        }, 0);
+      }
+    })();
+  }
+  return refreshInFlight;
+}
+
 async function request<T>(
   method: string,
   endpoint: string,
   body?: unknown,
-  options: RequestOptions = {}
+  options: RequestOptions = {},
+  isRetry = false
 ): Promise<T> {
   const url = endpoint.startsWith("http")
     ? endpoint
@@ -56,6 +102,20 @@ async function request<T>(
     const message =
       (data as { message?: string })?.message ||
       `Request failed with status ${res.status}`;
+
+    // Session expired: refresh once and retry, otherwise sign the user out locally.
+    const isBrowser = typeof window !== "undefined";
+    if (isBrowser && token && isAuthFailure(res.status, message)) {
+      if (!isRetry) {
+        const fresh = await refreshToken(token);
+        if (fresh) {
+          return request<T>(method, endpoint, body, { ...options, token: fresh }, true);
+        }
+      }
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+      throw new Error("Your session has expired. Please log in again.");
+    }
+
     throw new Error(message);
   }
 

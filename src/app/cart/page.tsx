@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/cart-store";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
+import { useDeliveryFee } from "@/hooks/use-delivery-fee";
 
 export default function CartPage() {
   const router = useRouter();
@@ -17,7 +18,8 @@ export default function CartPage() {
     (sum, item) => sum + item.unitPrice * item.quantity,
     0
   );
-  const deliveryFee = 0;
+  const { deliveryFee, amountForFreeDelivery, isLoading: isLoadingDelivery } =
+    useDeliveryFee(items, subtotal);
   const totalAmount = subtotal + deliveryFee;
 
   return (
@@ -201,12 +203,33 @@ export default function CartPage() {
                 <div className="flex items-center justify-between text-[#666666]">
                   <div className="flex items-center gap-2">
                     <span>Delivery Fee</span>
-                    <span className="rounded-md bg-[#EBF9E6] px-2 py-0.5 text-[10px] font-bold text-[#186139]">
-                      FREE
-                    </span>
+                    {!isLoadingDelivery && deliveryFee === 0 && (
+                      <span className="rounded-md bg-[#EBF9E6] px-2 py-0.5 text-[10px] font-bold text-[#186139]">
+                        FREE
+                      </span>
+                    )}
                   </div>
-                  <span className="font-semibold text-[#186139]">Rs. 0</span>
+                  {isLoadingDelivery ? (
+                    <span className="h-4 w-14 animate-pulse rounded bg-[#EEF2EE]" />
+                  ) : (
+                    <span
+                      className={`font-semibold ${
+                        deliveryFee === 0 ? "text-[#186139]" : "text-[#212121]"
+                      }`}
+                    >
+                      {formatPKR(deliveryFee)}
+                    </span>
+                  )}
                 </div>
+                {amountForFreeDelivery > 0 && (
+                  <p className="rounded-lg bg-[#F4FAF3] px-3 py-2 text-xs font-medium text-[#186139]">
+                    Add {formatPKR(amountForFreeDelivery)} more to get free
+                    delivery.
+                  </p>
+                )}
+                <p className="text-[11px] text-[#8C938E]">
+                  Have a coupon? Apply it at checkout.
+                </p>
 
                 <div className="flex flex-col gap-3 border-t border-dashed border-[#E5E7EB] pt-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>

@@ -65,6 +65,7 @@ export const useCartStore = create<CartState>()(
             unitPrice,
             quantity,
             requiresPrescription: Boolean(product.requires_prescription),
+            pharmacyId: product.pharmacy_id ?? null,
           };
           return { items: [...state.items, newItem] };
         }),

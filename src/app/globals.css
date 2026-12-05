@@ -16,3 +16,10 @@ body {
   color: var(--foreground);
   font-family: var(--font-manrope), "Manrope", sans-serif;
 }
+
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}

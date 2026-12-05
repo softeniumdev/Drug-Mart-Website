@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
+  fetchBrands,
   fetchCategories,
   fetchProductsPaginated,
 } from "@/services/api/catalog";
@@ -13,6 +15,50 @@ interface ProductsPageProps {
   }>;
 }
 
+export async function generateMetadata({
+  searchParams,
+}: ProductsPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const categoryId = params.category?.trim() || "";
+  const search = params.search?.trim() || "";
+
+  if (search) {
+    return {
+      title: `Search results for "${search}"`,
+      description: `Find "${search}" and related medicines at Drug Mart online pharmacy.`,
+      robots: { index: false, follow: true },
+    };
+  }
+
+  if (categoryId) {
+    try {
+      const categories = await fetchCategories();
+      const category = categories.find((c) => c.toDto().id === categoryId);
+      if (category) {
+        const dto = category.toDto();
+        return {
+          title: `${dto.name} — Buy Online`,
+          description:
+            dto.description ||
+            `Shop ${dto.name} online at Drug Mart with fast doorstep delivery.`,
+          alternates: {
+            canonical: `/products?category=${encodeURIComponent(categoryId)}`,
+          },
+        };
+      }
+    } catch {
+      // fall through to default metadata
+    }
+  }
+
+  return {
+    title: "All Medicines",
+    description:
+      "Browse authentic medicines and healthcare products at Drug Mart online pharmacy.",
+    alternates: { canonical: "/products" },
+  };
+}
+
 async function ProductsContent({
   searchParams,
 }: {
@@ -23,7 +69,7 @@ async function ProductsContent({
   const search = params.search?.trim() || "";
   const brand = params.brand?.trim() || "";
 
-  const [productsResult, categoriesResult] = await Promise.allSettled([
+  const [productsResult, categoriesResult, brandsResult] = await Promise.allSettled([
     fetchProductsPaginated({
       category: categoryId || undefined,
       search: search || undefined,
@@ -32,7 +78,15 @@ async function ProductsContent({
       limit: 20,
     }),
     fetchCategories(),
+    fetchBrands(),
   ]);
+
+  const brands =
+    brandsResult.status === "fulfilled"
+      ? brandsResult.value
+          .filter((b) => !b.status || b.status === "Active")
+          .map((b) => ({ id: b.id, name: b.name }))
+      : [];
 
   const initialProducts =
     productsResult.status === "fulfilled"
@@ -62,6 +116,7 @@ async function ProductsContent({
       activeCategory={activeCategory}
       categoryId={categoryId}
       brandId={brand}
+      brands={brands}
       initialSearch={search}
     />
   );

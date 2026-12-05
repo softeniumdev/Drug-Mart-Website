@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { fetchCategories } from "@/services/api/catalog";
 import { ROUTES } from "@/lib/constants";
 import { CategoryCard } from "@/components/home/category-card";
+
+export const metadata: Metadata = {
+  title: "Medicine Categories",
+  description:
+    "Browse medicines and healthcare products by category at Drug Mart online pharmacy.",
+  alternates: { canonical: "/categories" },
+};
 
 async function AllCategoriesGrid() {
   let categories: ReturnType<
