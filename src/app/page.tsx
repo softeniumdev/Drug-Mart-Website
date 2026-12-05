@@ -21,55 +21,42 @@ async function HomeContentSection() {
   let featured: ProductDto[] = [];
   let bestSelling: ProductDto[] = [];
 
-  const [
-    bannersResult,
-    categoriesResult,
-    featuredResult,
-    bestSellingResult,
-    bundleResult,
-  ] = await Promise.allSettled([
-    fetchBanners(),
-    fetchCategories(),
-    fetchFeaturedProducts(),
-    fetchBestSellingProducts(),
-    fetchHomeBundle(),
-  ]);
-
-  if (bannersResult.status === "fulfilled" && bannersResult.value.length > 0) {
-    bannerDtos = bannersResult.value.map((b) => b.toDto());
+  // One request for the whole home page; individual endpoints are only a fallback.
+  try {
+    const bundle = await fetchHomeBundle();
+    bannerDtos = bundle.banners.map((b) => b.toDto());
+    categoryDtos = bundle.categories.map((c) => c.toDto());
+    featured = bundle.featured.map((p) => p.toDto());
+    bestSelling = bundle.bestSelling.map((p) => p.toDto());
+  } catch {
+    // fall through to individual requests below
   }
 
-  if (
-    categoriesResult.status === "fulfilled" &&
-    categoriesResult.value.length > 0
-  ) {
-    categoryDtos = categoriesResult.value.map((c) => c.toDto());
-  }
-
-  if (featuredResult.status === "fulfilled" && featuredResult.value.length > 0) {
-    featured = featuredResult.value.map((p) => p.toDto());
-  }
-
-  if (
-    bestSellingResult.status === "fulfilled" &&
-    bestSellingResult.value.length > 0
-  ) {
-    bestSelling = bestSellingResult.value.map((p) => p.toDto());
-  }
-
-  if (bundleResult.status === "fulfilled") {
-    const bundle = bundleResult.value;
-    if (bannerDtos.length === 0 && bundle.banners.length > 0) {
-      bannerDtos = bundle.banners.map((b) => b.toDto());
+  const missing = {
+    banners: bannerDtos.length === 0,
+    categories: categoryDtos.length === 0,
+    featured: featured.length === 0,
+    bestSelling: bestSelling.length === 0,
+  };
+  if (Object.values(missing).some(Boolean)) {
+    const [bannersResult, categoriesResult, featuredResult, bestSellingResult] =
+      await Promise.allSettled([
+        missing.banners ? fetchBanners() : Promise.resolve([]),
+        missing.categories ? fetchCategories() : Promise.resolve([]),
+        missing.featured ? fetchFeaturedProducts() : Promise.resolve([]),
+        missing.bestSelling ? fetchBestSellingProducts() : Promise.resolve([]),
+      ]);
+    if (missing.banners && bannersResult.status === "fulfilled") {
+      bannerDtos = bannersResult.value.map((b) => b.toDto());
     }
-    if (categoryDtos.length === 0 && bundle.categories.length > 0) {
-      categoryDtos = bundle.categories.map((c) => c.toDto());
+    if (missing.categories && categoriesResult.status === "fulfilled") {
+      categoryDtos = categoriesResult.value.map((c) => c.toDto());
     }
-    if (featured.length === 0 && bundle.featured.length > 0) {
-      featured = bundle.featured.map((p) => p.toDto());
+    if (missing.featured && featuredResult.status === "fulfilled") {
+      featured = featuredResult.value.map((p) => p.toDto());
     }
-    if (bestSelling.length === 0 && bundle.bestSelling.length > 0) {
-      bestSelling = bundle.bestSelling.map((p) => p.toDto());
+    if (missing.bestSelling && bestSellingResult.status === "fulfilled") {
+      bestSelling = bestSellingResult.value.map((p) => p.toDto());
     }
   }
 

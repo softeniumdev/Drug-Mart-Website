@@ -5,6 +5,8 @@ type RequestOptions = {
   token?: string | null;
   cache?: RequestCache;
   next?: NextFetchRequestConfig;
+  /** Set false for public endpoints (catalog) so no Authorization header is sent. */
+  auth?: boolean;
 };
 
 function getStoredToken(): string | null {
@@ -75,12 +77,15 @@ async function request<T>(
     ? endpoint
     : `${API_BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
 
-  const token = options.token ?? getStoredToken();
+  const token = options.auth === false ? null : options.token ?? getStoredToken();
   const isFormData =
     typeof FormData !== "undefined" && body instanceof FormData;
 
+  // Only send a JSON content type when there is a JSON body: a bodiless GET then stays a
+  // "simple" CORS request and skips the extra OPTIONS preflight for logged-out visitors.
+  const hasJsonBody = body !== undefined && !isFormData;
   const headers: Record<string, string> = {
-    ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    ...(hasJsonBody ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };

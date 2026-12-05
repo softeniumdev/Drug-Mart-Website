@@ -24,17 +24,17 @@ export function ProductCard({
 }: ProductCardProps) {
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
 
-  const items = useCartStore((s) => s.items);
+  // Select only this product's state so one cart/favorite change doesn't re-render every card.
+  const matchingCartItem = useCartStore((s) =>
+    s.items.find((item) => item.productId === product.id)
+  );
   const addItem = useCartStore((s) => s.addItem);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
+  const isFavorite = useFavoritesStore((s) => s.favoriteIds.includes(product.id));
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
-  const token = useAuthStore((s) => s.token);
-  const user = useAuthStore((s) => s.user);
+  const isLoggedIn = useAuthStore((s) => Boolean(s.token || s.user));
 
-  const isFavorite = favoriteIds.includes(product.id);
-  const matchingCartItem = items.find((item) => item.productId === product.id);
   const isInCart = Boolean(matchingCartItem);
 
   function handleCartToggle(e: React.MouseEvent) {
@@ -42,7 +42,7 @@ export function ProductCard({
     e.stopPropagation();
     if (!product.inStock) return;
 
-    if (!token && !user) {
+    if (!isLoggedIn) {
       setLoginPromptOpen(true);
       return;
     }
@@ -74,6 +74,7 @@ export function ProductCard({
             alt={product.name}
             className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <span className="text-xs font-medium text-[#767A7D]">No Image</span>

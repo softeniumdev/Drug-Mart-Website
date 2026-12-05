@@ -18,7 +18,8 @@ async function OffersContent() {
   >[] = [];
 
   try {
-    const allProducts = await fetchProducts({ limit: 100 });
+    // The backend filters discounted products; the check below stays as a safety net.
+    const allProducts = await fetchProducts({ onSale: true, limit: 60 });
     offerProducts = allProducts
       .filter((p) => p.salePrice !== null && p.salePrice > 0 && p.salePrice < p.price)
       .map((p) => p.toDto());

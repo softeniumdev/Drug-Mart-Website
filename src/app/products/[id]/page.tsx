@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { fetchProductById, fetchProducts } from "@/services/api/catalog";
 import { ProductDetailView } from "@/components/products/product-detail-view";
+import { ProductCard } from "@/components/ui/product-card";
 import type { ProductDto } from "@/models/product.model";
 import { ROUTES, SITE_NAME, SITE_URL } from "@/lib/constants";
 
@@ -128,27 +129,77 @@ async function ProductDetailContent({
 
   const productDto = productModel.toDto();
 
-  let relatedDtos: ProductDto[] = [];
-  if (productDto.categoryId) {
-    try {
-      const relatedModels = await fetchProducts({
-        category: productDto.categoryId,
-        limit: 12,
-      });
-      relatedDtos = relatedModels
-        .filter((p) => p.id !== productDto.id)
-        .slice(0, 5)
-        .map((p) => p.toDto());
-    } catch {
-      relatedDtos = [];
-    }
-  }
-
   return (
     <>
       <ProductJsonLd product={productDto} />
-      <ProductDetailView product={productDto} relatedProducts={relatedDtos} />
+      <ProductDetailView
+        product={productDto}
+        relatedSlot={
+          productDto.categoryId ? (
+            <Suspense fallback={<RelatedProductsSkeleton />}>
+              <RelatedProducts
+                categoryId={productDto.categoryId}
+                productId={productDto.id}
+              />
+            </Suspense>
+          ) : null
+        }
+      />
     </>
+  );
+}
+
+function RelatedProductsSkeleton() {
+  return (
+    <section className="pt-2">
+      <div className="mb-4 h-7 w-44 animate-pulse rounded-lg bg-white" />
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="h-64 animate-pulse rounded-[24px] bg-white" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function RelatedProducts({
+  categoryId,
+  productId,
+}: {
+  categoryId: string;
+  productId: string;
+}) {
+  let related: ProductDto[] = [];
+  try {
+    const models = await fetchProducts({ category: categoryId, limit: 6 });
+    related = models
+      .filter((p) => p.id !== productId)
+      .slice(0, 5)
+      .map((p) => p.toDto());
+  } catch {
+    related = [];
+  }
+  if (related.length === 0) return null;
+
+  return (
+    <section className="pt-2">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-lg font-extrabold text-[#212121] sm:text-xl">
+          Related Products
+        </h3>
+        <Link
+          href={`${ROUTES.products}?category=${encodeURIComponent(categoryId)}`}
+          className="text-sm font-semibold text-[#186139] hover:underline"
+        >
+          View All
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        {related.map((rel) => (
+          <ProductCard key={rel.id} product={rel} />
+        ))}
+      </div>
+    </section>
   );
 }
 

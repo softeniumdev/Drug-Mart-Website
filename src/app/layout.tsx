@@ -40,13 +40,13 @@ export const metadata: Metadata = {
     url: "/",
     title: "Drug Mart — Online Pharmacy & Healthcare Store",
     description: SITE_DESCRIPTION,
-    images: [{ url: "/images/drug-mart-logo.png", alt: SITE_NAME }],
+    images: [{ url: "/images/og-logo.png", alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Drug Mart — Online Pharmacy & Healthcare Store",
     description: SITE_DESCRIPTION,
-    images: ["/images/drug-mart-logo.png"],
+    images: ["/images/og-logo.png"],
   },
   robots: { index: true, follow: true },
   icons: {

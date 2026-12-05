@@ -102,6 +102,28 @@ export function CategoryProductsView({
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
 
   const isFirstRender = useRef(true);
+  // Latest request wins: older responses (fast typing / quick page clicks) are ignored.
+  const requestSeq = useRef(0);
+  // Pages already loaded for the current filters, so going back is instant.
+  const pageCache = useRef(new Map<string, Awaited<ReturnType<typeof fetchProductsPaginated>>>());
+
+  const loadPage = useCallback(
+    async (targetPage: number, query: string) => {
+      const key = `${categoryId}|${brandId}|${query}|${targetPage}`;
+      const cached = pageCache.current.get(key);
+      if (cached) return cached;
+      const res = await fetchProductsPaginated({
+        category: categoryId || undefined,
+        brand: brandId || undefined,
+        search: query || undefined,
+        page: targetPage,
+        limit: PAGE_SIZE,
+      });
+      pageCache.current.set(key, res);
+      return res;
+    },
+    [categoryId, brandId]
+  );
 
   const items = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
@@ -117,6 +139,7 @@ export function CategoryProductsView({
     setTotalPages(Math.max(1, initialTotalPages));
     setPage(1);
     setSearchQuery(initialSearch);
+    pageCache.current.clear();
     isFirstRender.current = true;
   }, [
     initialProducts,
@@ -135,15 +158,11 @@ export function CategoryProductsView({
     }
 
     const timer = window.setTimeout(async () => {
+      const seq = ++requestSeq.current;
       setIsSearching(true);
       try {
-        const res = await fetchProductsPaginated({
-          category: categoryId || undefined,
-          brand: brandId || undefined,
-          search: searchQuery.trim() || undefined,
-          page: 1,
-          limit: PAGE_SIZE,
-        });
+        const res = await loadPage(1, searchQuery.trim());
+        if (seq !== requestSeq.current) return;
         setProducts(res.products.map((p) => p.toDto()));
         setTotalCount(res.total);
         setPage(res.page);
@@ -151,33 +170,24 @@ export function CategoryProductsView({
       } catch {
         // Keep current products on transient error
       } finally {
-        setIsSearching(false);
+        if (seq === requestSeq.current) setIsSearching(false);
       }
-    }, 350);
+    }, 300);
 
     return () => window.clearTimeout(timer);
-  }, [searchQuery, categoryId, brandId]);
+  }, [searchQuery, loadPage]);
 
   const goToPage = useCallback(
     async (targetPage: number) => {
-      if (
-        isLoadingPage ||
-        targetPage < 1 ||
-        targetPage > totalPages ||
-        targetPage === page
-      ) {
+      if (targetPage < 1 || targetPage > totalPages || targetPage === page) {
         return;
       }
 
+      const seq = ++requestSeq.current;
       setIsLoadingPage(true);
       try {
-        const res = await fetchProductsPaginated({
-          category: categoryId || undefined,
-          brand: brandId || undefined,
-          search: searchQuery.trim() || undefined,
-          page: targetPage,
-          limit: PAGE_SIZE,
-        });
+        const res = await loadPage(targetPage, searchQuery.trim());
+        if (seq !== requestSeq.current) return;
         setProducts(res.products.map((p) => p.toDto()));
         setTotalCount(res.total);
         setPage(targetPage);
@@ -186,11 +196,20 @@ export function CategoryProductsView({
       } catch {
         // Keep current page on error
       } finally {
-        setIsLoadingPage(false);
+        if (seq === requestSeq.current) setIsLoadingPage(false);
       }
     },
-    [isLoadingPage, totalPages, page, categoryId, brandId, searchQuery]
+    [totalPages, page, searchQuery, loadPage]
   );
+
+  // Warm the next page in the background so "Next" feels instant.
+  useEffect(() => {
+    if (page >= totalPages) return;
+    const timer = window.setTimeout(() => {
+      void loadPage(page + 1, searchQuery.trim()).catch(() => undefined);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [page, totalPages, searchQuery, loadPage]);
 
   const visibleProducts = useMemo(() => {
     if (!onlyInStock) return products;
@@ -347,7 +366,10 @@ export function CategoryProductsView({
           </div>
         ) : viewMode === "grid" ? (
           <div
-            className={`grid grid-cols-2 gap-3.5 sm:grid-cols-3 ${
+            aria-busy={isSearching}
+            className={`grid grid-cols-2 gap-3.5 transition-opacity duration-150 sm:grid-cols-3 ${
+              isSearching ? "opacity-60" : "opacity-100"
+            } ${
               hasCartItems
                 ? "md:grid-cols-3 xl:grid-cols-4"
                 : "md:grid-cols-4 lg:grid-cols-5"

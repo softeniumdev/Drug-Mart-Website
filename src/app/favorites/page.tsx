@@ -25,7 +25,8 @@ export default function FavoritesPage() {
     }
 
     setIsLoading(true);
-    fetchProducts({ limit: 200 })
+    // Fetch just the saved products instead of the whole catalog.
+    fetchProducts({ ids: favoriteIds, limit: Math.min(favoriteIds.length, 100) })
       .then((models) => {
         if (cancelled) return;
         const favSet = new Set(favoriteIds);

@@ -12,11 +12,15 @@ export interface HomeBundleResponse {
     categories?: CategoryApiPayload[];
     featured?: ProductApiPayload[];
     best_selling?: ProductApiPayload[];
+    featured_products?: ProductApiPayload[];
+    best_selling_products?: ProductApiPayload[];
   };
   banners?: BannerApiPayload[];
   categories?: CategoryApiPayload[];
   featured?: ProductApiPayload[];
   best_selling?: ProductApiPayload[];
+  featured_products?: ProductApiPayload[];
+  best_selling_products?: ProductApiPayload[];
 }
 
 export async function fetchHomeBundle(): Promise<{
@@ -27,13 +31,20 @@ export async function fetchHomeBundle(): Promise<{
 }> {
   const res = await api.get<HomeBundleResponse>(API_ENDPOINTS.catalog.homeBundle, {
     next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false,
   });
   const payload = res.data ?? res;
   return {
     banners: BannerModel.fromJsonList(payload.banners ?? []),
     categories: CategoryModel.fromJsonList(payload.categories ?? []),
-    featured: ProductModel.fromJsonList(payload.featured ?? []),
-    bestSelling: ProductModel.fromJsonList(payload.best_selling ?? []),
+    // The backend sends featured_products / best_selling_products.
+    featured: ProductModel.fromJsonList(
+      payload.featured_products ?? payload.featured ?? []
+    ),
+    bestSelling: ProductModel.fromJsonList(
+      payload.best_selling_products ?? payload.best_selling ?? []
+    ),
   };
 }
 
@@ -45,13 +56,21 @@ export interface PaginatedProductsResult {
   hasMore: boolean;
 }
 
-export async function fetchProductsPaginated(params?: {
+export interface ProductQuery {
   search?: string;
   category?: string;
   brand?: string;
+  /** Fetch only these product ids (max 100), e.g. favorites. */
+  ids?: string[];
+  /** Only products with a real sale price. */
+  onSale?: boolean;
   page?: number;
   limit?: number;
-}): Promise<PaginatedProductsResult> {
+}
+
+export async function fetchProductsPaginated(
+  params?: ProductQuery
+): Promise<PaginatedProductsResult> {
   const page = params?.page ?? 1;
   const limit = params?.limit ?? 24;
 
@@ -59,6 +78,8 @@ export async function fetchProductsPaginated(params?: {
   if (params?.search) query.set("search", params.search);
   if (params?.category) query.set("category", params.category);
   if (params?.brand) query.set("brand", params.brand);
+  if (params?.ids?.length) query.set("ids", params.ids.slice(0, 100).join(","));
+  if (params?.onSale) query.set("on_sale", "true");
   query.set("page", String(page));
   query.set("limit", String(limit));
 
@@ -76,6 +97,8 @@ export async function fetchProductsPaginated(params?: {
     total?: number | string;
   }>(`${API_ENDPOINTS.catalog.products}?${qs}`, {
     next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false,
   });
 
   const products = ProductModel.fromJsonList(res.data ?? []);
@@ -94,13 +117,7 @@ export async function fetchProductsPaginated(params?: {
   };
 }
 
-export async function fetchProducts(params?: {
-  search?: string;
-  category?: string;
-  brand?: string;
-  page?: number;
-  limit?: number;
-}): Promise<ProductModel[]> {
+export async function fetchProducts(params?: ProductQuery): Promise<ProductModel[]> {
   const result = await fetchProductsPaginated(params);
   return result.products;
 }
@@ -110,7 +127,9 @@ export async function fetchProductById(
 ): Promise<ProductModel | null> {
   const res = await api.get<{ success: boolean; data: ProductApiPayload | null }>(
     API_ENDPOINTS.catalog.productById(id),
-    { next: { revalidate: 60 } }
+    { next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false }
   );
   if (!res.data) return null;
   return ProductModel.fromJson(res.data);
@@ -119,7 +138,9 @@ export async function fetchProductById(
 export async function fetchCategories(): Promise<CategoryModel[]> {
   const res = await api.get<{ success: boolean; data: CategoryApiPayload[] }>(
     API_ENDPOINTS.catalog.categories,
-    { next: { revalidate: 60 } }
+    { next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false }
   );
   return CategoryModel.fromJsonList(res.data ?? []);
 }
@@ -129,6 +150,8 @@ export async function fetchBrands(): Promise<Brand[]> {
     API_ENDPOINTS.catalog.brands,
     {
       next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false,
     }
   );
   return res.data ?? [];
@@ -137,7 +160,9 @@ export async function fetchBrands(): Promise<Brand[]> {
 export async function fetchBanners(): Promise<BannerModel[]> {
   const res = await api.get<{ success: boolean; data: BannerApiPayload[] }>(
     API_ENDPOINTS.catalog.banners,
-    { next: { revalidate: 60 } }
+    { next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false }
   );
   return BannerModel.fromJsonList(res.data ?? []);
 }
@@ -145,7 +170,9 @@ export async function fetchBanners(): Promise<BannerModel[]> {
 export async function fetchFeaturedProducts(): Promise<ProductModel[]> {
   const res = await api.get<{ success: boolean; data: ProductApiPayload[] }>(
     API_ENDPOINTS.catalog.featured,
-    { next: { revalidate: 60 } }
+    { next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false }
   );
   return ProductModel.fromJsonList(res.data ?? []);
 }
@@ -153,7 +180,9 @@ export async function fetchFeaturedProducts(): Promise<ProductModel[]> {
 export async function fetchBestSellingProducts(): Promise<ProductModel[]> {
   const res = await api.get<{ success: boolean; data: ProductApiPayload[] }>(
     API_ENDPOINTS.catalog.bestSelling,
-    { next: { revalidate: 60 } }
+    { next: { revalidate: 60 },
+    // Public catalog: no token, so browsers skip the CORS preflight.
+    auth: false }
   );
   return ProductModel.fromJsonList(res.data ?? []);
 }

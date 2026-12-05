@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Heart } from "lucide-react";
@@ -8,7 +8,6 @@ import {
   productDtoToCartProduct,
   type ProductDto,
 } from "@/models/product.model";
-import { ProductCard } from "@/components/ui/product-card";
 import { LoginPromptModal } from "@/components/auth/login-prompt-modal";
 import { useCartStore } from "@/stores/cart-store";
 import { useFavoritesStore } from "@/stores/favorites-store";
@@ -18,12 +17,13 @@ import { formatPKR, ROUTES } from "@/lib/constants";
 
 interface ProductDetailViewProps {
   product: ProductDto;
-  relatedProducts: ProductDto[];
+  /** Related products, streamed in separately so the product shows first. */
+  relatedSlot?: ReactNode;
 }
 
 export function ProductDetailView({
   product,
-  relatedProducts,
+  relatedSlot,
 }: ProductDetailViewProps) {
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
@@ -359,28 +359,7 @@ export function ProductDetailView({
         </div>
 
         {/* Related Products Section */}
-        {relatedProducts.length > 0 && (
-          <section className="pt-2">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-extrabold text-[#212121] sm:text-xl">
-                Related Products
-              </h3>
-              {product.categoryId && (
-                <Link
-                  href={`${ROUTES.products}?category=${encodeURIComponent(product.categoryId)}`}
-                  className="text-sm font-semibold text-[#186139] hover:underline"
-                >
-                  View All
-                </Link>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {relatedProducts.slice(0, 5).map((rel) => (
-                <ProductCard key={rel.id} product={rel} />
-              ))}
-            </div>
-          </section>
-        )}
+        {relatedSlot}
       </div>
     </div>
   );
