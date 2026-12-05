@@ -15,6 +15,13 @@ export const metadata: Metadata = {
   title: "Drug Mart — Online Pharmacy & Healthcare Store",
   description:
     "Order authentic medicines, surgical devices, and healthcare essentials online with prescription upload and fast doorstep delivery.",
+  icons: {
+    icon: [
+      { url: "/app-icon.png", type: "image/png", sizes: "64x64" },
+    ],
+    shortcut: "/app-icon.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({

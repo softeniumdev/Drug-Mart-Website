@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
-    "mtime": 1796393790.5995033,
-    "seen": 1796393805.442613,
-    "ast_hash": "3087af61ee6c565ce83169158febc446",
+    "mtime": 1796472818.9965534,
+    "seen": 1796472842.8101828,
+    "ast_hash": "c03e3be650ba9f9c05591f3c15cc030a",
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
@@ -624,15 +624,27 @@
     "semantic_hash": ""
   },
   "src/app/apple-icon.png": {
-    "mtime": 1796472614.2847655,
-    "seen": 1796472635.200149,
-    "ast_hash": "967bfe03c90b7d5b226b104d646e1613",
+    "mtime": 1796472818.9493756,
+    "seen": 1796472842.810267,
+    "ast_hash": "de714bdf57c3dbd5cf5f1aeee8676888",
     "semantic_hash": ""
   },
   "src/app/icon.png": {
-    "mtime": 1796472614.2818985,
-    "seen": 1796472635.200151,
-    "ast_hash": "967bfe03c90b7d5b226b104d646e1613",
+    "mtime": 1796472818.9467309,
+    "seen": 1796472842.810268,
+    "ast_hash": "4dab002036610174a4959a349d3f6a9a",
+    "semantic_hash": ""
+  },
+  "public/app-icon.png": {
+    "mtime": 1796472818.9157817,
+    "seen": 1796472842.81023,
+    "ast_hash": "4dab002036610174a4959a349d3f6a9a",
+    "semantic_hash": ""
+  },
+  "public/apple-touch-icon.png": {
+    "mtime": 1796472818.9422178,
+    "seen": 1796472842.810231,
+    "ast_hash": "de714bdf57c3dbd5cf5f1aeee8676888",
     "semantic_hash": ""
   }
 }
