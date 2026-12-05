@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "src/components/products/category-products-view.tsx": {
-    "mtime": 1796481048.0906208,
-    "seen": 1796481055.804102,
-    "ast_hash": "d767d317b4a2bd2d732bbb3865462733",
+    "mtime": 1796481912.7424097,
+    "seen": 1796481935.778123,
+    "ast_hash": "e9703fbcc075a5547e741f13b94a9216",
     "semantic_hash": ""
   },
   "src/components/products/product-detail-view.tsx": {
@@ -648,9 +648,15 @@
     "semantic_hash": ""
   },
   "src/components/auth/login-prompt-modal.tsx": {
-    "mtime": 1796481030.3319063,
-    "seen": 1796481055.804095,
-    "ast_hash": "120c1f3ca9cf1a753e53f9320e3053fc",
+    "mtime": 1796481912.5945125,
+    "seen": 1796481935.778115,
+    "ast_hash": "6f07311d6a9a85889d5ef9a0497d1242",
+    "semantic_hash": ""
+  },
+  "src/components/products/cart-side-panel.tsx": {
+    "mtime": 1796481912.6635816,
+    "seen": 1796481935.778122,
+    "ast_hash": "6cda0ca597aadde20f668deaac97e615",
     "semantic_hash": ""
   }
 }

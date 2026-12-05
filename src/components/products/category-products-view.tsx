@@ -19,6 +19,7 @@ import {
 import type { CategoryDto } from "@/models/category.model";
 import { fetchProductsPaginated } from "@/services/api/catalog";
 import { ProductCard } from "@/components/ui/product-card";
+import { CartSidePanel } from "@/components/products/cart-side-panel";
 import { LoginPromptModal } from "@/components/auth/login-prompt-modal";
 import { useCartStore } from "@/stores/cart-store";
 import { useFavoritesStore } from "@/stores/favorites-store";
@@ -203,9 +204,13 @@ export function CategoryProductsView({
     activeCategory?.name ||
     (initialSearch ? `Search: "${initialSearch}"` : "All Products");
 
+  const hasCartItems = items.length > 0;
+
   return (
-    <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-7xl space-y-6">
+    <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:flex-row lg:items-start">
+        {/* Main Left Column: Header, Search, Products Grid/List & Bottom-Anchored Pagination */}
+        <div className="flex min-h-[calc(100vh-200px)] min-w-0 flex-1 flex-col space-y-6">
         {/* Top Header Row */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -312,7 +317,13 @@ export function CategoryProductsView({
             </Link>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          <div
+            className={`grid grid-cols-2 gap-3.5 sm:grid-cols-3 ${
+              hasCartItems
+                ? "md:grid-cols-3 xl:grid-cols-4"
+                : "md:grid-cols-4 lg:grid-cols-5"
+            }`}
+          >
             {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -419,11 +430,11 @@ export function CategoryProductsView({
           </div>
         )}
 
-        {/* Standard Numbered Pagination Bar (< 1 2 3 ... N >) */}
+        {/* Standard Numbered Pagination Bar anchored at bottom (< 1 2 3 ... N >) */}
         {totalPages > 1 && (
           <nav
             aria-label="Product Pagination"
-            className="flex items-center justify-center gap-1.5 py-4 sm:gap-2"
+            className="mt-auto flex items-center justify-center gap-1.5 pt-6 pb-2 sm:gap-2"
           >
             <button
               type="button"
@@ -472,6 +483,10 @@ export function CategoryProductsView({
             </button>
           </nav>
         )}
+        </div>
+
+        {/* Right Sticky Cart Side Panel (appears when cart has items) */}
+        {hasCartItems && <CartSidePanel />}
       </div>
 
       <LoginPromptModal

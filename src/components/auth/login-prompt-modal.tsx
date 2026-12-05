@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
@@ -20,17 +21,22 @@ function LoginPromptInner({
 }: LoginPromptModalProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [mounted, setMounted] = useState(false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!isOpen || !mounted) return null;
 
   const qs = searchParams.toString();
   const currentUrl = qs ? `${pathname}?${qs}` : pathname;
   const loginHref = `${ROUTES.login}?redirect=${encodeURIComponent(currentUrl)}`;
   const signupHref = `${ROUTES.signup}?redirect=${encodeURIComponent(currentUrl)}`;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -85,7 +91,8 @@ function LoginPromptInner({
           </Link>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
