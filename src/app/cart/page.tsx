@@ -77,7 +77,7 @@ export default function CartPage() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-6 pb-4">
             {/* Cart Item Cards */}
             <div className="space-y-3.5">
               {items.map((item) => (
@@ -179,10 +179,10 @@ export default function CartPage() {
               ))}
             </div>
 
-            {/* Order Summary Card directly below products */}
-            <div className="overflow-hidden rounded-[22px] border border-[#E7EFE6] bg-white shadow-[0_4px_16px_rgba(24,97,57,0.06)]">
-              <div className="flex items-center justify-between border-b border-[#F2F5F2] bg-[#F4FAF3] px-6 py-4">
-                <h2 className="text-base font-bold text-[#1B1A1F]">
+            {/* Sticky Bottom Order Summary Card */}
+            <div className="sticky bottom-3 z-20 overflow-hidden rounded-[22px] border border-[#DCEADC] bg-white shadow-[0_-8px_28px_rgba(24,97,57,0.12)]">
+              <div className="flex items-center justify-between border-b border-[#F2F5F2] bg-[#F4FAF3] px-5 py-3 sm:px-6">
+                <h2 className="text-sm font-bold text-[#1B1A1F] sm:text-base">
                   Order Summary
                 </h2>
                 <span className="rounded-full bg-[#EBF9E6] px-3 py-1 text-xs font-bold text-[#186139]">
@@ -190,7 +190,7 @@ export default function CartPage() {
                 </span>
               </div>
 
-              <div className="space-y-3.5 p-6 text-sm">
+              <div className="space-y-2.5 p-4 text-sm sm:p-5">
                 <div className="flex items-center justify-between text-[#666666]">
                   <span>Subtotal</span>
                   <span className="font-semibold text-[#212121]">
@@ -208,7 +208,7 @@ export default function CartPage() {
                   <span className="font-semibold text-[#186139]">Rs. 0</span>
                 </div>
 
-                <div className="flex flex-col gap-4 border-t border-dashed border-[#E5E7EB] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 border-t border-dashed border-[#E5E7EB] pt-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-xs font-medium text-[#767A7D]">
                       Total Payable

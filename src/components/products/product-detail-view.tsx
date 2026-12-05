@@ -35,6 +35,7 @@ export function ProductDetailView({
 
   const items = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
+  const updateQuantity = useCartStore((s) => s.updateQuantity);
   const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const token = useAuthStore((s) => s.token);
@@ -48,25 +49,51 @@ export function ProductDetailView({
     isStripSelected && product.stripsPerBox > 0
       ? product.effectivePrice / product.stripsPerBox
       : product.effectivePrice;
-  const totalPrice = effectiveUnitPrice * quantity;
-  const formattedTotalPrice = formatPKR(totalPrice);
-  const formattedUnitPrice = formatPKR(effectiveUnitPrice);
 
   const selectedUnitLabel = isStripSelected
     ? "Strip"
     : product.unit || "Unit";
 
-  const isInCart = items.some(
+  const cartItem = items.find(
     (item) =>
       item.productId === product.id &&
       (!hasStripsOption ||
         item.selectedUnit.toLowerCase() === selectedUnitLabel.toLowerCase())
   );
+  const isInCart = Boolean(cartItem);
+  const displayQuantity = cartItem ? cartItem.quantity : quantity;
+
+  const totalPrice = effectiveUnitPrice * displayQuantity;
+  const formattedTotalPrice = formatPKR(totalPrice);
+  const formattedUnitPrice = formatPKR(effectiveUnitPrice);
+
+  function handleDecreaseQuantity() {
+    if (cartItem) {
+      if (cartItem.quantity <= 1) {
+        setQuantity(1);
+      }
+      updateQuantity(cartItem.cartKey, cartItem.quantity - 1);
+      return;
+    }
+    setQuantity((q) => Math.max(1, q - 1));
+  }
+
+  function handleIncreaseQuantity() {
+    if (cartItem) {
+      updateQuantity(cartItem.cartKey, cartItem.quantity + 1);
+      return;
+    }
+    setQuantity((q) => q + 1);
+  }
 
   function handleAddToCart() {
     if (!product.inStock) return;
     if (!token && !user) {
       setLoginPromptOpen(true);
+      return;
+    }
+    if (cartItem) {
+      router.push(ROUTES.cart);
       return;
     }
     addItem(productDtoToCartProduct(product), {
@@ -245,18 +272,18 @@ export function ProductDetailView({
               <div className="flex h-[52px] w-44 items-center justify-between rounded-full border border-[#F4F4F4] bg-white px-1.5 shadow-[0_2px_9px_rgba(207,207,207,0.25)]">
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  onClick={handleDecreaseQuantity}
                   aria-label="Decrease quantity"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEFEFE] text-xl font-semibold text-[#787877] shadow-[0_2px_6px_rgba(207,207,207,0.3)] transition active:scale-95"
                 >
                   −
                 </button>
                 <span className="text-lg font-semibold text-[#787877]">
-                  {quantity}
+                  {displayQuantity}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
+                  onClick={handleIncreaseQuantity}
                   aria-label="Increase quantity"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEFEFE] text-xl font-semibold text-[#787877] shadow-[0_2px_6px_rgba(207,207,207,0.3)] transition active:scale-95"
                 >
@@ -279,7 +306,7 @@ export function ProductDetailView({
                 ) : isInCart ? (
                   <>
                     <Check className="h-5 w-5 shrink-0" strokeWidth={2.5} />
-                    <span>Added to Cart</span>
+                    <span>Added to Cart • View Cart</span>
                   </>
                 ) : (
                   <>

@@ -208,7 +208,7 @@ export function CategoryProductsView({
 
   return (
     <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-start">
         {/* Main Left Column: Header, Search, Products Grid/List & Bottom-Anchored Pagination */}
         <div className="flex min-h-[calc(100vh-200px)] min-w-0 flex-1 flex-col space-y-6">
         {/* Top Header Row */}

@@ -19,10 +19,10 @@ export function CartSidePanel() {
   );
 
   return (
-    <aside className="w-full shrink-0 lg:sticky lg:top-32 lg:w-80 xl:w-96">
-      <div className="overflow-hidden rounded-[24px] border border-[#E7EFE6] bg-white shadow-[0_6px_24px_rgba(24,97,57,0.08)]">
+    <aside className="w-full shrink-0 lg:sticky lg:top-28 lg:w-[360px] xl:w-[400px]">
+      <div className="flex flex-col overflow-hidden rounded-[24px] border border-[#E7EFE6] bg-white shadow-[0_6px_24px_rgba(24,97,57,0.08)] lg:h-[calc(100vh-132px)]">
         {/* Top Summary Header */}
-        <div className="flex items-center justify-between border-b border-[#F2F5F2] bg-[#F4FAF3] px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#F2F5F2] bg-[#F4FAF3] px-5 py-4">
           <div>
             <p
               className="text-xl font-extrabold leading-tight"
@@ -43,7 +43,7 @@ export function CartSidePanel() {
         </div>
 
         {/* Cart Items List */}
-        <div className="max-h-72 space-y-2.5 overflow-y-auto p-4">
+        <div className="max-h-72 flex-1 space-y-2.5 overflow-y-auto p-4 lg:max-h-none">
           {items.map((item) => (
             <div
               key={item.cartKey}
@@ -100,7 +100,7 @@ export function CartSidePanel() {
         </div>
 
         {/* Order Details Summary */}
-        <div className="space-y-2.5 border-t border-[#F0F0F0] px-5 py-4 text-xs sm:text-sm">
+        <div className="shrink-0 space-y-2.5 border-t border-[#F0F0F0] px-5 py-4 text-xs sm:text-sm">
           <div className="flex items-center justify-between text-[#666666]">
             <span>Subtotal</span>
             <span className="font-semibold text-[#212121]">
