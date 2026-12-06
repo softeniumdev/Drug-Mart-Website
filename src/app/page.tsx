@@ -82,7 +82,7 @@ async function HomeContentSection() {
         featured.length > 0 ||
         bestSelling.length > 0 ||
         brands.length > 0) && (
-        <div className="w-full space-y-10 bg-white px-4 py-8 sm:px-6 lg:px-10">
+        <div className="mx-auto w-full max-w-7xl space-y-10 bg-white px-4 py-8 sm:px-6 lg:px-8">
           {categoryDtos.length > 0 && (
             <section>
               <div className="mb-5">

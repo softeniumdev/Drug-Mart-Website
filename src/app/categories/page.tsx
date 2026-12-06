@@ -45,7 +45,8 @@ async function AllCategoriesGrid() {
 
 export default function CategoriesPage() {
   return (
-    <div className="w-full bg-white px-4 py-8 sm:px-6 lg:px-10">
+    <div className="w-full bg-white">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold text-[#111827] sm:text-3xl">
@@ -77,6 +78,7 @@ export default function CategoriesPage() {
       >
         <AllCategoriesGrid />
       </Suspense>
+      </div>
     </div>
   );
 }

@@ -207,8 +207,8 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-10">
-          <div className="mx-auto max-w-6xl space-y-6">
+        <div className="min-h-screen w-full bg-[#F7F6F4] py-6">
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="h-10 w-48 animate-pulse rounded-xl bg-white" />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="h-80 animate-pulse rounded-[24px] bg-white lg:col-span-5" />

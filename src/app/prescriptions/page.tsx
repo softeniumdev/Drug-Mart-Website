@@ -113,8 +113,8 @@ export default function PrescriptionsPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#FBFBFB] px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-4xl space-y-6">
+    <div className="min-h-screen w-full bg-[#FBFBFB] py-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Header matching Mobile UploadScreen */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

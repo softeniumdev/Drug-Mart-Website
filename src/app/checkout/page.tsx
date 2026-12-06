@@ -358,8 +358,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+    <div className="min-h-screen w-full bg-[#F7F6F4] py-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">

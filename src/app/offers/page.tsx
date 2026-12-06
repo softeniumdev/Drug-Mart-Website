@@ -28,8 +28,8 @@ async function OffersContent() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-8 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-7xl space-y-6">
+    <div className="min-h-screen w-full bg-[#F7F6F4] py-8">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-[#212121] sm:text-3xl">
@@ -78,8 +78,8 @@ export default function OffersPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen w-full bg-[#F7F6F4] px-4 py-8 sm:px-6 lg:px-10">
-          <div className="mx-auto max-w-7xl space-y-6">
+        <div className="min-h-screen w-full bg-[#F7F6F4] py-8">
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="h-10 w-64 animate-pulse rounded-xl bg-white" />
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {Array.from({ length: 10 }).map((_, i) => (

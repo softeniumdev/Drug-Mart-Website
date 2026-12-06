@@ -15,8 +15,8 @@ const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 
 export default function ContactPage() {
   return (
-    <div className="w-full bg-[#F7F6F4] px-4 py-8 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-5xl space-y-6">
+    <div className="w-full bg-[#F7F6F4] py-8">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#186139]">
             Contact

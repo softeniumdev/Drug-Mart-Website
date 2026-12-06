@@ -40,8 +40,8 @@ const PILLARS = [
 
 export default function AboutPage() {
   return (
-    <div className="w-full bg-[#F7F6F4] px-4 py-8 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-6xl space-y-8">
+    <div className="w-full bg-[#F7F6F4] py-8">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         <section className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] sm:p-10 lg:grid-cols-2">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#186139]">
