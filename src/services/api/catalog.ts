@@ -4,6 +4,7 @@ import { BannerModel, type BannerApiPayload } from "@/models/banner.model";
 import { CategoryModel, type CategoryApiPayload } from "@/models/category.model";
 import { ProductModel, type ProductApiPayload } from "@/models/product.model";
 import type { Brand } from "@/types";
+import { resolveMediaUrl, ROUTES } from "@/lib/constants";
 
 export interface HomeBundleResponse {
   success: boolean;
@@ -185,4 +186,24 @@ export async function fetchBestSellingProducts(): Promise<ProductModel[]> {
     auth: false }
   );
   return ProductModel.fromJsonList(res.data ?? []);
+}
+
+export interface BrandTile {
+  id: string;
+  name: string;
+  imageUrl: string;
+  href: string;
+}
+
+/** Active brands added by the super admin, shaped for the home page "Shop by Brand" tiles. */
+export async function fetchBrandTiles(): Promise<BrandTile[]> {
+  const brands = await fetchBrands();
+  return brands
+    .filter((b) => b.id && b.name && (!b.status || b.status === "Active"))
+    .map((b) => ({
+      id: String(b.id),
+      name: String(b.name).trim(),
+      imageUrl: resolveMediaUrl(b.logo_url || b.image_url),
+      href: `${ROUTES.products}?brand=${encodeURIComponent(String(b.id))}`,
+    }));
 }

@@ -21,6 +21,7 @@ export async function generateMetadata({
   const params = await searchParams;
   const categoryId = params.category?.trim() || "";
   const search = params.search?.trim() || "";
+  const brandId = params.brand?.trim() || "";
 
   if (search) {
     return {
@@ -43,6 +44,24 @@ export async function generateMetadata({
             `Shop ${dto.name} online at Drug Mart with fast doorstep delivery.`,
           alternates: {
             canonical: `/products?category=${encodeURIComponent(categoryId)}`,
+          },
+        };
+      }
+    } catch {
+      // fall through to default metadata
+    }
+  }
+
+  if (brandId && !categoryId) {
+    try {
+      const brands = await fetchBrands();
+      const brand = brands.find((b) => String(b.id) === brandId);
+      if (brand) {
+        return {
+          title: `${brand.name} Medicines — Buy Online`,
+          description: `Shop ${brand.name} medicines and healthcare products online at Drug Mart with fast doorstep delivery.`,
+          alternates: {
+            canonical: `/products?brand=${encodeURIComponent(brandId)}`,
           },
         };
       }
@@ -107,6 +126,9 @@ async function ProductsContent({
   const activeCategory = categoryId
     ? categories.find((c) => c.id === categoryId) ?? null
     : null;
+  const activeBrandName = brand
+    ? brands.find((b) => b.id === brand)?.name ?? ""
+    : "";
 
   return (
     <CategoryProductsView
@@ -114,6 +136,7 @@ async function ProductsContent({
       initialTotal={initialTotal}
       initialTotalPages={initialTotalPages}
       activeCategory={activeCategory}
+      activeBrandName={activeBrandName}
       categoryId={categoryId}
       brandId={brand}
       brands={brands}

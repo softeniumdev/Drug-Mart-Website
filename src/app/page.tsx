@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   fetchBanners,
   fetchBestSellingProducts,
+  fetchBrandTiles,
   fetchCategories,
   fetchFeaturedProducts,
   fetchHomeBundle,
@@ -10,7 +11,8 @@ import {
 import { ROUTES } from "@/lib/constants";
 import { ProductCard } from "@/components/ui/product-card";
 import { HomeBannerCarousel } from "@/components/home/home-banner-carousel";
-import { CategoryCard } from "@/components/home/category-card";
+import { CatalogTileCard, CategoryCard } from "@/components/home/category-card";
+import type { BrandTile } from "@/services/api/catalog";
 import type { BannerDto } from "@/models/banner.model";
 import type { CategoryDto } from "@/models/category.model";
 import type { ProductDto } from "@/models/product.model";
@@ -20,16 +22,23 @@ async function HomeContentSection() {
   let categoryDtos: CategoryDto[] = [];
   let featured: ProductDto[] = [];
   let bestSelling: ProductDto[] = [];
+  let brands: BrandTile[] = [];
 
   // One request for the whole home page; individual endpoints are only a fallback.
-  try {
-    const bundle = await fetchHomeBundle();
+  // Brands load in parallel with the bundle (the bundle does not include them).
+  const [bundleResult, brandsResult] = await Promise.allSettled([
+    fetchHomeBundle(),
+    fetchBrandTiles(),
+  ]);
+  if (bundleResult.status === "fulfilled") {
+    const bundle = bundleResult.value;
     bannerDtos = bundle.banners.map((b) => b.toDto());
     categoryDtos = bundle.categories.map((c) => c.toDto());
     featured = bundle.featured.map((p) => p.toDto());
     bestSelling = bundle.bestSelling.map((p) => p.toDto());
-  } catch {
-    // fall through to individual requests below
+  }
+  if (brandsResult.status === "fulfilled") {
+    brands = brandsResult.value;
   }
 
   const missing = {
@@ -71,7 +80,8 @@ async function HomeContentSection() {
 
       {(categoryDtos.length > 0 ||
         featured.length > 0 ||
-        bestSelling.length > 0) && (
+        bestSelling.length > 0 ||
+        brands.length > 0) && (
         <div className="w-full space-y-10 bg-white px-4 py-8 sm:px-6 lg:px-10">
           {categoryDtos.length > 0 && (
             <section>
@@ -125,6 +135,27 @@ async function HomeContentSection() {
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {bestSelling.slice(0, 10).map((product) => (
                   <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {brands.length > 0 && (
+            <section>
+              <div className="mb-5">
+                <h2 className="text-xl font-extrabold text-[#111827] sm:text-2xl">
+                  Shop by Brand
+                </h2>
+              </div>
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+                {brands.map((brand) => (
+                  <CatalogTileCard
+                    key={brand.id}
+                    name={brand.name}
+                    imageUrl={brand.imageUrl}
+                    href={brand.href}
+                    variant="plain"
+                  />
                 ))}
               </div>
             </section>

@@ -13,7 +13,9 @@ export interface Brand {
   name: string;
   slug?: string;
   logo_url?: string | null;
+  image_url?: string | null;
   status?: string;
+  product_count?: number | string | null;
 }
 
 export interface Banner {

@@ -32,6 +32,8 @@ interface CategoryProductsViewProps {
   initialTotal: number;
   initialTotalPages: number;
   activeCategory?: CategoryDto | null;
+  /** Brand name when the list is filtered by a brand (from "Shop by Brand"). */
+  activeBrandName?: string;
   categoryId?: string;
   brandId?: string;
   brands?: { id: string; name: string }[];
@@ -81,6 +83,7 @@ export function CategoryProductsView({
   initialTotal,
   initialTotalPages,
   activeCategory,
+  activeBrandName = "",
   categoryId = "",
   brandId = "",
   brands = [],
@@ -222,7 +225,9 @@ export function CategoryProductsView({
   );
 
   const title =
-    activeCategory?.name ||
+    (activeCategory && activeBrandName
+      ? `${activeBrandName} · ${activeCategory.name}`
+      : activeCategory?.name || activeBrandName) ||
     (initialSearch ? `Search: "${initialSearch}"` : "All Products");
 
   const hasCartItems = items.length > 0;
