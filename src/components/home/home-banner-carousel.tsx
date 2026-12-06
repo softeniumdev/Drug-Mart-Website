@@ -55,6 +55,7 @@ export function HomeBannerCarousel({
       aria-label="Promotional Banners"
       className="relative w-full overflow-hidden border-b border-[#DCE8DC]"
       style={{
+        animation: "dm-enter 700ms var(--ease-out) both",
         background:
           "linear-gradient(125deg, #F0F8F0 0%, #E7F4E8 48%, #DCEADC 100%)",
       }}
@@ -196,7 +197,7 @@ export function HomeBannerCarousel({
                 onClick={() => goTo(idx)}
                 aria-label={`Go to banner ${idx + 1}`}
                 aria-current={isActive ? "true" : "false"}
-                className="h-2.5 w-2.5 rounded-full transition-all"
+                className="h-2.5 w-2.5 rounded-full transition-[background-color,scale] duration-200"
                 style={{
                   backgroundColor: isActive
                     ? BRAND_COLORS.primaryGreen

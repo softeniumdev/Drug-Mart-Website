@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, MapPin, Phone, User } from "lucide-react";
+import { ArrowRight, Mail, MapPin, Phone, User } from "lucide-react";
 import { CONTACT_INFO, ROUTES, SITE_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -76,9 +76,10 @@ export default function ContactPage() {
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-block text-sm font-bold text-[#186139] hover:underline"
+              className="group mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#186139] hover:underline"
             >
-              Open in Google Maps →
+              Open in Google Maps
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
           </div>
 

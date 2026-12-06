@@ -117,7 +117,7 @@ function SignupFormContent() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your full name"
-              className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-sm text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139] focus:bg-white"
+              className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-sm text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139] focus:bg-white"
               required
             />
           </div>
@@ -131,7 +131,7 @@ function SignupFormContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Type your email"
-              className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-sm text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139] focus:bg-white"
+              className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-sm text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139] focus:bg-white"
               required
             />
           </div>
@@ -145,7 +145,7 @@ function SignupFormContent() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="03XX-XXXXXXX"
-              className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-sm text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139] focus:bg-white"
+              className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-sm text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139] focus:bg-white"
             />
           </div>
 
@@ -159,7 +159,7 @@ function SignupFormContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a password"
-                className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] py-3 pl-4 pr-12 text-sm text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139] focus:bg-white"
+                className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] py-3 pl-4 pr-12 text-sm text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139] focus:bg-white"
                 required
               />
               <button
@@ -188,7 +188,7 @@ function SignupFormContent() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm your password"
-                className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] py-3 pl-4 pr-12 text-sm text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139] focus:bg-white"
+                className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] py-3 pl-4 pr-12 text-sm text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139] focus:bg-white"
                 required
               />
               <button
@@ -242,7 +242,7 @@ function SignupFormContent() {
         {/* OR Divider */}
         <div className="my-6 flex items-center gap-3">
           <div className="h-px flex-1 bg-[#E5E7EB]" />
-          <span className="text-xs font-semibold text-[#9CA3AF]">OR</span>
+          <span className="text-xs font-semibold text-[#767A7D]">OR</span>
           <div className="h-px flex-1 bg-[#E5E7EB]" />
         </div>
 

@@ -145,7 +145,7 @@ export function OrderPlacingOverlay({ open }: { open: boolean }) {
                   }`}
                 >
                   <span
-                    className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-300 ${
+                    className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-[background-color,border-color] duration-300 ${
                       done
                         ? "border-[#186139] bg-[#186139]"
                         : current

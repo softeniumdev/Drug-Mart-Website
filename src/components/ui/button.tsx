@@ -54,7 +54,7 @@ export function AppButton({
             backgroundColor: "transparent",
           };
 
-  const baseClasses = `inline-flex items-center justify-center gap-2 font-semibold shadow-sm transition-all duration-200 hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${radiusClass} ${SIZE_CLASSES[size]} ${className}`;
+  const baseClasses = `inline-flex items-center justify-center gap-2 font-semibold shadow-sm transition-[opacity,scale,background-color] duration-150 ease-[var(--ease-out)] hover:opacity-95 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${radiusClass} ${SIZE_CLASSES[size]} ${className}`;
 
   const content = (
     <>

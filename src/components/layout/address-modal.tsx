@@ -414,7 +414,7 @@ export function AddressModal({
                           type="button"
                           onClick={(e) => handleDeleteSaved(addr.id, e)}
                           aria-label="Delete saved address"
-                          className="rounded-lg p-1 text-[#9CA3AF] hover:bg-red-50 hover:text-[#D32F2F]"
+                          className="rounded-lg p-1 text-[#767A7D] hover:bg-red-50 hover:text-[#D32F2F]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -439,7 +439,7 @@ export function AddressModal({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search street, colony, or landmark..."
-              className="w-full rounded-xl border border-[#E5E7EB] bg-white py-2 pl-9 pr-8 text-xs font-medium text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139]"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white py-2 pl-9 pr-8 text-xs font-medium text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139]"
             />
             {searchQuery && (
               <button
@@ -548,7 +548,7 @@ export function AddressModal({
               value={houseNo}
               onChange={(e) => setHouseNo(e.target.value)}
               placeholder="House/Flat Number*"
-              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139] sm:text-sm"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139] sm:text-sm"
               required
             />
 
@@ -557,7 +557,7 @@ export function AddressModal({
               value={building}
               onChange={(e) => setBuilding(e.target.value)}
               placeholder="Building/Society Name*"
-              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139] sm:text-sm"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139] sm:text-sm"
               required
             />
 

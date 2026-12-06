@@ -70,7 +70,7 @@ export function ProductCard({
   return (
     <Link
       href={product.href}
-      className="group flex flex-col rounded-[24px] border border-[#F1F1F3] bg-white p-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#186139]/30"
+      className="group flex flex-col rounded-[24px] border border-[#F1F1F3] bg-white p-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.04)] transition-[translate,border-color,box-shadow] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-[#186139]/30 hover:shadow-[0_10px_24px_rgba(24,97,57,0.08)]"
     >
       {/* Top Image Container with Badges */}
       <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-[18px] bg-[#F6F7FA] p-2 sm:h-48">
@@ -79,7 +79,7 @@ export function ProductCard({
           <img
             src={product.resolvedImageUrl}
             alt={product.name}
-            className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
+            className="h-full w-full object-contain transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03]"
             loading="lazy"
             decoding="async"
           />
@@ -123,7 +123,7 @@ export function ProductCard({
             {product.name}
           </h3>
           <p
-            className="mt-0.5 line-clamp-1 text-base font-bold leading-tight"
+            className="mt-0.5 line-clamp-1 text-base font-bold leading-tight tabular-nums"
             style={{ color: BRAND_COLORS.primaryGreen }}
           >
             {product.formattedPrice}
@@ -135,7 +135,7 @@ export function ProductCard({
           onClick={handleCartToggle}
           disabled={!product.inStock}
           aria-label={isInCart ? "Remove from cart" : "Add to cart"}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[0_3px_8px_rgba(0,0,0,0.16)] transition-all duration-200 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[0_3px_8px_rgba(0,0,0,0.16)] transition-[scale,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.92] disabled:cursor-not-allowed disabled:opacity-40"
           style={{
             backgroundColor: isInCart
               ? BRAND_COLORS.primaryGreen

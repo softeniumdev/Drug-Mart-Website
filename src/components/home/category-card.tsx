@@ -29,7 +29,7 @@ export function CatalogTileCard({
           <img
             src={imageUrl}
             alt={name}
-            className="max-h-full w-auto max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
+            className="max-h-full w-auto max-w-full object-contain transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03]"
             loading="lazy"
             decoding="async"
           />

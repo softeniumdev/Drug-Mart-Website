@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Minus, Plus } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
@@ -25,7 +26,7 @@ export function CartSidePanel() {
   if (items.length === 0) return null;
 
   return (
-    <aside className="w-full shrink-0 lg:sticky lg:top-[130px] lg:self-start lg:w-[360px] xl:w-[400px]">
+    <aside className="w-full shrink-0 tabular-nums lg:sticky lg:top-[130px] lg:self-start lg:w-[360px] xl:w-[400px]">
       <div className="flex flex-col overflow-hidden rounded-[24px] border border-[#E7EFE6] bg-white shadow-[0_6px_24px_rgba(24,97,57,0.08)] lg:max-h-[calc(100vh-150px)]">
         {/* Top Summary Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-[#F2F5F2] bg-[#F4FAF3] px-5 py-4">
@@ -72,7 +73,7 @@ export function CartSidePanel() {
                     aria-label="Decrease quantity"
                     className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-[#666666] hover:bg-[#F4F4F4]"
                   >
-                    −
+                    <Minus className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
                   </button>
                   <span className="min-w-4 text-center text-xs font-bold text-[#212121]">
                     {item.quantity}
@@ -83,7 +84,7 @@ export function CartSidePanel() {
                     aria-label="Increase quantity"
                     className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-[#186139] hover:bg-[#EBF9E6]"
                   >
-                    +
+                    <Plus className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
                   </button>
                 </div>
 

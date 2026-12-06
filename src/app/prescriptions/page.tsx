@@ -290,7 +290,7 @@ export default function PrescriptionsPage() {
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
                 placeholder="Write medicine quantities, preferred brand, or delivery notes..."
-                className="w-full rounded-2xl border border-[#E7E7E7] bg-white p-4 text-sm text-[#212121] outline-none placeholder:text-[#9CA3AF] focus:border-[#186139]"
+                className="w-full rounded-2xl border border-[#E7E7E7] bg-white p-4 text-sm text-[#212121] outline-none placeholder:text-[#767A7D] focus:border-[#186139]"
               />
             </div>
 

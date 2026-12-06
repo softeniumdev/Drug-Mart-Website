@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Minus, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/cart-store";
 import { formatPKR, ROUTES } from "@/lib/constants";
@@ -80,7 +81,7 @@ export default function CartPage() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-6 pb-4">
+          <div className="space-y-6 pb-4 tabular-nums">
             {/* Cart Item Cards */}
             <div className="space-y-3.5">
               {items.map((item) => (
@@ -160,7 +161,7 @@ export default function CartPage() {
                           aria-label="Decrease quantity"
                           className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-base font-semibold text-[#666666] shadow-xs"
                         >
-                          −
+                          <Minus className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
                         </button>
                         <span className="min-w-5 text-center text-sm font-bold text-[#212121]">
                           {item.quantity}
@@ -173,7 +174,7 @@ export default function CartPage() {
                           aria-label="Increase quantity"
                           className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-base font-semibold text-[#186139] shadow-xs"
                         >
-                          +
+                          <Plus className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -228,7 +229,7 @@ export default function CartPage() {
                     delivery.
                   </p>
                 )}
-                <p className="text-[11px] text-[#8C938E]">
+                <p className="text-[11px] text-[#6B716D]">
                   Have a coupon? Apply it at checkout.
                 </p>
 

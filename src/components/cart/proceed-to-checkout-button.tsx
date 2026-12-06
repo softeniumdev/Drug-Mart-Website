@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 
 /**
@@ -20,7 +21,7 @@ export function ProceedToCheckoutButton({ className = "" }: { className?: string
         setGoing(true);
       }}
       aria-busy={going}
-      className={`dm-shine group inline-flex items-center justify-center gap-2 rounded-full bg-[#186139] text-sm font-bold text-white shadow-[0_8px_20px_rgba(24,97,57,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(24,97,57,0.34)] active:translate-y-0 active:scale-[0.98] ${className}`}
+      className={`dm-shine group inline-flex items-center justify-center gap-2 rounded-full bg-[#186139] text-sm font-bold text-white shadow-[0_8px_20px_rgba(24,97,57,0.28)] transition-[translate,box-shadow,scale] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(24,97,57,0.34)] active:translate-y-0 active:scale-[0.97] ${className}`}
     >
       <span className="transition-opacity duration-200">
         {going ? "Opening checkout" : "Proceed to Checkout"}
@@ -36,12 +37,10 @@ export function ProceedToCheckoutButton({ className = "" }: { className?: string
           ))}
         </span>
       ) : (
-        <span
+        <ArrowRight
           aria-hidden="true"
-          className="inline-block group-hover:[animation:dm-arrow-nudge_0.8s_ease-in-out_infinite]"
-        >
-          →
-        </span>
+          className="h-4 w-4 group-hover:[animation:dm-arrow-nudge_0.8s_ease-in-out_infinite]"
+        />
       )}
       {going && (
         <span

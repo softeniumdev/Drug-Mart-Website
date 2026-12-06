@@ -5,7 +5,7 @@ import { playAddToCartAnimation } from "@/lib/cart-fly-animation";
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Heart } from "lucide-react";
+import { Check, Heart, Minus, Plus } from "lucide-react";
 import {
   productDtoToCartProduct,
   type ProductDto,
@@ -284,7 +284,7 @@ export function ProductDetailView({
                   aria-label="Decrease quantity"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEFEFE] text-xl font-semibold text-[#787877] shadow-[0_2px_6px_rgba(207,207,207,0.3)] transition active:scale-95"
                 >
-                  −
+                  <Minus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                 </button>
                 <span className="text-lg font-semibold text-[#787877]">
                   {displayQuantity}
@@ -295,7 +295,7 @@ export function ProductDetailView({
                   aria-label="Increase quantity"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEFEFE] text-xl font-semibold text-[#787877] shadow-[0_2px_6px_rgba(207,207,207,0.3)] transition active:scale-95"
                 >
-                  +
+                  <Plus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                 </button>
               </div>
 

@@ -581,13 +581,14 @@ export function playAddToCartAnimation(options: AddToCartAnimationOptions = {}) 
   badge.animate(
     sample(24, (t) => {
       const p = spring(t, 7, 1.4);
-      return { opacity: Math.min(1, t * 5), transform: `scale(${p}) rotate(${(1 - p) * -45}deg)` };
+      // Never grow from nothing: start at half size.
+      return { opacity: Math.min(1, t * 5), transform: `scale(${0.5 + 0.5 * p}) rotate(${(1 - p) * -30}deg)` };
     }),
     { ...lin(480, T_CATCH + 60), fill: "forwards" }
   );
   badge.animate(
-    [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.3)" }],
-    { duration: 200, delay: T_BAG_EXIT, easing: "ease-in", fill: "forwards" }
+    [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.8)" }],
+    { duration: 180, delay: T_BAG_EXIT, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" }
   );
 
   sparkles.forEach((s, i) => {
