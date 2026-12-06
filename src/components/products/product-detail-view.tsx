@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { playAddToCartAnimation } from "@/lib/cart-fly-animation";
+
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Heart } from "lucide-react";
@@ -35,6 +37,7 @@ export function ProductDetailView({
 
   const items = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
+  const mainImageRef = useRef<HTMLImageElement>(null);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const favoriteIds = useFavoritesStore((s) => s.favoriteIds);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
@@ -86,7 +89,7 @@ export function ProductDetailView({
     setQuantity((q) => q + 1);
   }
 
-  function handleAddToCart() {
+  function handleAddToCart(e?: React.MouseEvent<HTMLElement>) {
     if (!product.inStock) return;
     if (!token && !user) {
       setLoginPromptOpen(true);
@@ -99,6 +102,10 @@ export function ProductDetailView({
     addItem(productDtoToCartProduct(product), {
       quantity,
       selectedUnit: selectedUnitLabel,
+    });
+    playAddToCartAnimation({
+      imageEl: mainImageRef.current,
+      fallbackEl: e?.currentTarget ?? null,
     });
   }
 
@@ -165,6 +172,7 @@ export function ProductDetailView({
               {product.resolvedImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
+                  ref={mainImageRef}
                   src={product.resolvedImageUrl}
                   alt={product.name}
                   className="max-h-full w-auto max-w-full object-contain"

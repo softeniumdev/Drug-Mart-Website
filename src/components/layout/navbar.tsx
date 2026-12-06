@@ -251,6 +251,7 @@ export function Navbar() {
             <Link
               href={ROUTES.cart}
               aria-label="Shopping Cart"
+              data-cart-icon
               className="relative flex items-center justify-center transition hover:opacity-85"
               title="My Cart"
             >

@@ -1,5 +1,7 @@
 "use client";
 
+import { playAddToCartAnimation } from "@/lib/cart-fly-animation";
+
 import { useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingCart, Check } from "lucide-react";
@@ -51,6 +53,11 @@ export function ProductCard({
       removeItem(matchingCartItem.cartKey);
     } else {
       addItem(productDtoToCartProduct(product), { quantity: 1 });
+      const card = (e.currentTarget as HTMLElement).closest("a");
+      playAddToCartAnimation({
+        imageEl: card?.querySelector("img") ?? null,
+        fallbackEl: e.currentTarget as HTMLElement,
+      });
     }
   }
 

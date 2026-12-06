@@ -1,5 +1,7 @@
 "use client";
 
+import { playAddToCartAnimation } from "@/lib/cart-fly-animation";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -459,10 +461,16 @@ export function CategoryProductsView({
                             return;
                           }
                           if (cartItem) removeItem(cartItem.cartKey);
-                          else
+                          else {
                             addItem(productDtoToCartProduct(product), {
                               quantity: 1,
                             });
+                            const row = e.currentTarget.closest("a");
+                            playAddToCartAnimation({
+                              imageEl: row?.querySelector("img") ?? null,
+                              fallbackEl: e.currentTarget,
+                            });
+                          }
                         }}
                         disabled={!product.inStock}
                         className="flex h-8 w-8 items-center justify-center rounded-full text-white"
