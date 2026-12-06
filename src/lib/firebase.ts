@@ -27,8 +27,29 @@ const firebaseConfig = {
     "1:147601529815:android:8d96129aa99afc9ff50992",
 };
 
+/**
+ * With NEXT_PUBLIC_FIREBASE_AUTH_PROXY=true the sign-in handler is served from
+ * the site's own domain (next.config.ts proxies /__/auth/* to Firebase), so
+ * Google's account chooser shows "drugmart.store" instead of the
+ * firebaseapp.com domain. Needs https://<site>/__/auth/handler added as an
+ * authorized redirect URI on the OAuth client (and the Apple Services ID).
+ */
+function resolveAuthDomain(): string {
+  if (
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_PROXY === "true" &&
+    typeof window !== "undefined" &&
+    window.location.protocol === "https:"
+  ) {
+    return window.location.host;
+  }
+  return firebaseConfig.authDomain;
+}
+
 function getFirebaseAuth() {
-  const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+  const app =
+    getApps().length > 0
+      ? getApp()
+      : initializeApp({ ...firebaseConfig, authDomain: resolveAuthDomain() });
   return getAuth(app);
 }
 
