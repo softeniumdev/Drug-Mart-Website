@@ -5,6 +5,7 @@ import { useCartStore } from "@/stores/cart-store";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
 import { useDeliveryFee } from "@/hooks/use-delivery-fee";
+import { ProceedToCheckoutButton } from "@/components/cart/proceed-to-checkout-button";
 
 export function CartSidePanel() {
   const items = useCartStore((s) => s.items);
@@ -24,8 +25,8 @@ export function CartSidePanel() {
   if (items.length === 0) return null;
 
   return (
-    <aside className="w-full shrink-0 lg:sticky lg:top-28 lg:w-[360px] xl:w-[400px]">
-      <div className="flex flex-col overflow-hidden rounded-[24px] border border-[#E7EFE6] bg-white shadow-[0_6px_24px_rgba(24,97,57,0.08)] lg:h-[calc(100vh-132px)]">
+    <aside className="w-full shrink-0 lg:sticky lg:top-[130px] lg:self-start lg:w-[360px] xl:w-[400px]">
+      <div className="flex flex-col overflow-hidden rounded-[24px] border border-[#E7EFE6] bg-white shadow-[0_6px_24px_rgba(24,97,57,0.08)] lg:max-h-[calc(100vh-150px)]">
         {/* Top Summary Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-[#F2F5F2] bg-[#F4FAF3] px-5 py-4">
           <div>
@@ -48,7 +49,7 @@ export function CartSidePanel() {
         </div>
 
         {/* Cart Items List */}
-        <div className="max-h-72 flex-1 space-y-2.5 overflow-y-auto p-4 lg:max-h-none">
+        <div className="max-h-72 min-h-0 flex-1 space-y-2.5 overflow-y-auto p-4 lg:max-h-none">
           {items.map((item) => (
             <div
               key={item.cartKey}
@@ -136,12 +137,7 @@ export function CartSidePanel() {
             </span>
           </div>
 
-          <Link
-            href={ROUTES.checkout}
-            className="mt-2 flex w-full items-center justify-center rounded-full bg-[#186139] py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-95"
-          >
-            Proceed to Checkout →
-          </Link>
+          <ProceedToCheckoutButton className="mt-2 flex w-full py-3" />
         </div>
       </div>
     </aside>

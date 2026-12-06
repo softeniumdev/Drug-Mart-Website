@@ -32,6 +32,10 @@ import {
 } from "@/services/api/addresses";
 import { formatAddressParts, type AddressDto } from "@/models/address.model";
 import { AddressModal } from "@/components/layout/address-modal";
+import {
+  OrderPlacingOverlay,
+  SuccessBurst,
+} from "@/components/checkout/order-placing-overlay";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
 
@@ -283,7 +287,9 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
     setError(null);
     try {
-      const res = await createOrder({
+      // Keep the "placing order" animation on screen long enough to read.
+      const minDelay = new Promise((resolve) => setTimeout(resolve, 2600));
+      const orderRequest = createOrder({
         customer_id: user?.id,
         customer_name: customerName.trim(),
         customer_email: user?.email || undefined,
@@ -304,9 +310,11 @@ export default function CheckoutPage() {
         coupon_code: appliedCoupon?.code,
         notes: notes.trim() || undefined,
       });
+      const [res] = await Promise.all([orderRequest, minDelay]);
       const code = res.order?.orderCode || res.order?.id || "Confirmed";
       setPlacedOrderCode(code);
       clearCart();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setError(
         err instanceof Error
@@ -321,13 +329,20 @@ export default function CheckoutPage() {
   if (placedOrderCode) {
     return (
       <div className="flex min-h-[75vh] w-full items-center justify-center bg-[#F7F6F4] px-4 py-10">
-        <div className="w-full max-w-md rounded-[28px] bg-white p-8 text-center shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/order-success.png"
-            alt="Order Placed"
-            className="mx-auto h-40 w-40 object-contain"
-          />
+        <div
+          className="w-full max-w-md rounded-[28px] bg-white p-8 text-center shadow-[0_4px_20px_rgba(0,0,0,0.05)]"
+          style={{ animation: "dm-card-in 420ms cubic-bezier(.2,.9,.3,1.1) both" }}
+        >
+          <div className="relative mx-auto h-40 w-40">
+            <SuccessBurst />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/order-success.png"
+              alt="Order Placed"
+              className="relative h-40 w-40 object-contain"
+              style={{ animation: "dm-pop 520ms cubic-bezier(.2,.9,.3,1.2) both" }}
+            />
+          </div>
           <h1 className="mt-4 text-2xl font-extrabold text-[#1B1A1F]">
             Order Placed Successfully!
           </h1>
@@ -921,6 +936,8 @@ export default function CheckoutPage() {
           </div>
         </form>
       </div>
+
+      <OrderPlacingOverlay open={isSubmitting} />
 
       <AddressModal
         isOpen={addressModalOpen}

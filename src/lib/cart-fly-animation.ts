@@ -23,7 +23,7 @@ const GREEN_DARK = "#0F4426";
 // ---------- Artwork ----------
 
 // Back of the bag (inside wall + back handle). Drawn behind the product.
-const BAG_BACK_SVG = `
+export const BAG_BACK_SVG = `
 <svg viewBox="0 0 ${BAG_W} ${BAG_H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <path d="M74 58 C74 0, 142 0, 142 58" fill="none" stroke="${GREEN_DARK}" stroke-width="6.5" stroke-linecap="round"/>
   <path d="M74 58 C74 0, 142 0, 142 58" fill="none" stroke="#2E7D4F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2.5 4"/>
@@ -33,7 +33,7 @@ const BAG_BACK_SVG = `
 
 // Front of the bag: branded panel, side gusset and front handle. Drawn in
 // front of the product, so the product drops inside.
-const BAG_FRONT_SVG = `
+export const BAG_FRONT_SVG = `
 <svg viewBox="0 0 ${BAG_W} ${BAG_H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="dmFront" x1="0" y1="0" x2="1" y2="1">

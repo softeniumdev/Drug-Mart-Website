@@ -6,6 +6,7 @@ import { useCartStore } from "@/stores/cart-store";
 import { formatPKR, ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
 import { useDeliveryFee } from "@/hooks/use-delivery-fee";
+import { ProceedToCheckoutButton } from "@/components/cart/proceed-to-checkout-button";
 
 export default function CartPage() {
   const router = useRouter();
@@ -244,12 +245,7 @@ export default function CartPage() {
                     </p>
                   </div>
 
-                  <Link
-                    href={ROUTES.checkout}
-                    className="inline-flex items-center justify-center rounded-full bg-[#186139] px-8 py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95"
-                  >
-                    Proceed to Checkout →
-                  </Link>
+                  <ProceedToCheckoutButton className="px-8 py-3.5" />
                 </div>
               </div>
             </div>

@@ -23,3 +23,105 @@ select,
 button {
   font-family: inherit;
 }
+
+/* ---------- Drug Mart motion ---------- */
+
+@keyframes dm-shine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(320%) skewX(-20deg); }
+}
+
+@keyframes dm-arrow-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes dm-arrow-out {
+  0% { transform: translateX(0); opacity: 1; }
+  45% { transform: translateX(26px); opacity: 0; }
+  46% { transform: translateX(-26px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes dm-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes dm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dm-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dm-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-1.5deg); }
+}
+
+@keyframes dm-drop {
+  0% { transform: translate(var(--dm-x, 0), -120px) rotate(-30deg); opacity: 0; }
+  12% { opacity: 1; }
+  62% { transform: translate(0, 0) rotate(20deg); opacity: 1; }
+  80% { transform: translate(0, 46px) rotate(30deg); opacity: 1; }
+  100% { transform: translate(0, 46px) rotate(30deg); opacity: 0; }
+}
+
+@keyframes dm-squash {
+  0%, 40%, 100% { transform: scale(1, 1); }
+  52% { transform: scale(1.05, 0.93); }
+  68% { transform: scale(0.98, 1.03); }
+}
+
+@keyframes dm-progress {
+  0% { transform: scaleX(0.04); }
+  60% { transform: scaleX(0.7); }
+  100% { transform: scaleX(0.92); }
+}
+
+@keyframes dm-pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes dm-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dm-bx), var(--dm-by)) scale(1) rotate(160deg); }
+}
+
+@keyframes dm-ring {
+  0% { opacity: 0.55; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+.dm-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.dm-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: dm-shine 2.8s ease-in-out infinite;
+  animation-delay: 1.2s;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-shine::after,
+  .dm-motion,
+  .dm-motion * {
+    animation: none !important;
+  }
+}
