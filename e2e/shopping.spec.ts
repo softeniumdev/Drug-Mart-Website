@@ -20,6 +20,12 @@ test.describe("shopping smoke", () => {
     await expect(page).toHaveTitle(/Drug Mart/);
     await expect(page.getByRole("link", { name: "Shopping Cart" }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /Shop by Category/i })).toBeVisible();
+    await expect(page.locator('header a[href="/profile"]')).toHaveCount(0);
+  });
+
+  test("profile route redirects to home", async ({ page }) => {
+    await page.goto("/profile");
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("products page lists products and opens a product", async ({ page }) => {

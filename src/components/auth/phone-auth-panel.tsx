@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, LocateFixed, ShieldCheck } from "lucide-react";
 import type { RecaptchaVerifier } from "firebase/auth";
 import {
   confirmPhoneOtp,
@@ -11,11 +11,14 @@ import {
   type PhoneConfirmation,
 } from "@/lib/firebase";
 import {
+  formatPhoneDisplay,
   normalizePakistanPhone,
   sanitizePkSubscriberInput,
 } from "@/lib/phone";
-import { phoneAuthLogin } from "@/services/api/auth";
+import { phoneAuthLogin, updateProfile } from "@/services/api/auth";
+import { addUserAddress } from "@/services/api/addresses";
 import { useAuthStore } from "@/stores/auth-store";
+import { useLocationStore } from "@/stores/location-store";
 import type { User } from "@/types";
 
 interface PhoneAuthPanelProps {
@@ -43,6 +46,12 @@ export function PhoneAuthPanel({
   onSuccess,
 }: PhoneAuthPanelProps) {
   const setAuth = useAuthStore((s) => s.setAuth);
+  const updateUser = useAuthStore((s) => s.updateUser);
+  const detectCurrentLocation = useLocationStore(
+    (s) => s.detectCurrentLocation
+  );
+  const setLocation = useLocationStore((s) => s.setLocation);
+
   const recaptchaUid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const recaptchaContainerId = `recaptcha-container-${recaptchaUid}`;
   const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
@@ -57,11 +66,21 @@ export function PhoneAuthPanel({
   const [confirmation, setConfirmation] = useState<PhoneConfirmation | null>(
     null
   );
-  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [step, setStep] = useState<"phone" | "otp" | "details">("phone");
   const [resendSeconds, setResendSeconds] = useState(0);
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Post-OTP customer details step
+  const [verifiedUser, setVerifiedUser] = useState<User | null>(null);
+  const [customerName, setCustomerName] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
+  const [customerCity, setCustomerCity] = useState("");
+  const [customerLat, setCustomerLat] = useState<number | null>(null);
+  const [customerLng, setCustomerLng] = useState<number | null>(null);
+  const [isDetectingLoc, setIsDetectingLoc] = useState(false);
+  const [isSavingDetails, setIsSavingDetails] = useState(false);
 
   const e164Candidate = normalizePakistanPhone(
     subscriberDigits ? `+92${subscriberDigits}` : ""
@@ -142,7 +161,6 @@ export function PhoneAuthPanel({
     const cleaned = rawValue.replace(/\D/g, "");
     if (error) setError(null);
 
-    // Handle paste or SMS autofill of multiple digits
     if (cleaned.length > 1) {
       const next = Array(OTP_LENGTH).fill("");
       for (let i = 0; i < OTP_LENGTH; i++) {
@@ -198,7 +216,24 @@ export function PhoneAuthPanel({
       const res = await phoneAuthLogin({ id_token: firebasePhone.id_token });
       if (res.success && res.token && res.user) {
         setAuth(res.user, res.token);
-        onSuccess?.(res.user);
+
+        const hasSavedName = Boolean(
+          res.user.name && res.user.name.trim() && res.user.name.trim() !== "Customer"
+        );
+        if (hasSavedName) {
+          onSuccess?.(res.user);
+          return;
+        }
+
+        // New customer or missing name: show quick Name & Location onboarding step
+        const locState = useLocationStore.getState();
+        setVerifiedUser(res.user);
+        setCustomerName("");
+        setCustomerAddress(locState.address || "");
+        setCustomerCity(locState.city || "");
+        setCustomerLat(locState.latitude);
+        setCustomerLng(locState.longitude);
+        setStep("details");
       } else {
         setError(res.message || "Could not complete phone verification.");
       }
@@ -206,6 +241,78 @@ export function PhoneAuthPanel({
       setError(getFriendlyFirebasePhoneError(err));
     } finally {
       setIsVerifying(false);
+    }
+  }
+
+  async function handleDetectLocation() {
+    setIsDetectingLoc(true);
+    setError(null);
+    try {
+      const details = await detectCurrentLocation();
+      const locState = useLocationStore.getState();
+      if (details?.fullAddress || locState.address) {
+        setCustomerAddress(details?.fullAddress || locState.address);
+        setCustomerCity(details?.city || locState.city);
+        setCustomerLat(locState.latitude);
+        setCustomerLng(locState.longitude);
+      } else {
+        setError("Could not detect GPS location. Please type your address.");
+      }
+    } finally {
+      setIsDetectingLoc(false);
+    }
+  }
+
+  async function handleSaveDetails(e: React.FormEvent) {
+    e.preventDefault();
+    if (!verifiedUser) return;
+
+    const cleanName = customerName.trim();
+    const cleanAddress = customerAddress.trim();
+
+    setIsSavingDetails(true);
+    setError(null);
+    let latestUser = verifiedUser;
+
+    try {
+      if (cleanName) {
+        try {
+          const profileRes = await updateProfile({ name: cleanName });
+          if (profileRes.success && profileRes.user) {
+            latestUser = profileRes.user;
+            updateUser(profileRes.user);
+          }
+        } catch {
+          // Non-blocking; checkout enforces name if still missing
+        }
+      }
+
+      if (cleanAddress) {
+        setLocation({
+          address: cleanAddress,
+          city: customerCity || "Rawalpindi",
+          label: "Home",
+          latitude: customerLat,
+          longitude: customerLng,
+        });
+        try {
+          await addUserAddress({
+            label: "Home",
+            address_line1: cleanAddress,
+            city: customerCity || "Rawalpindi",
+            phone: latestUser.phone || normalizedPhone,
+            latitude: customerLat,
+            longitude: customerLng,
+            is_default: true,
+          });
+        } catch {
+          // Saved locally in locationStore for checkout
+        }
+      }
+
+      onSuccess?.(latestUser);
+    } finally {
+      setIsSavingDetails(false);
     }
   }
 
@@ -232,7 +339,6 @@ export function PhoneAuthPanel({
 
           <form onSubmit={handleSendOtp} className="mt-6 space-y-4">
             <div>
-              {/* Outlined field with top-edge floating label matching sample UI */}
               <div className="relative">
                 <label
                   htmlFor={`phone-input-${recaptchaUid}`}
@@ -252,7 +358,7 @@ export function PhoneAuthPanel({
                   }`}
                 >
                   <span className="inline-flex shrink-0 items-center whitespace-nowrap pr-2.5 text-sm font-bold text-[#111827]">
-                    +92 <span className="ml-2 text-[#9CA3AF] font-normal">|</span>
+                    +92 <span className="ml-2 font-normal text-[#9CA3AF]">|</span>
                   </span>
                   <input
                     id={`phone-input-${recaptchaUid}`}
@@ -311,7 +417,7 @@ export function PhoneAuthPanel({
             </button>
           </form>
         </>
-      ) : (
+      ) : step === "otp" ? (
         <>
           <div className="text-center">
             <h2
@@ -345,7 +451,6 @@ export function PhoneAuthPanel({
           </div>
 
           <form onSubmit={handleVerifyOtp} className="mt-6 space-y-5">
-            {/* 6 Square OTP Digit Boxes matching sample Verification UI */}
             <div className="flex items-center justify-center gap-2 sm:gap-2.5">
               {otpDigits.map((digit, index) => (
                 <input
@@ -417,6 +522,119 @@ export function PhoneAuthPanel({
                 </button>
               )}
             </p>
+          </form>
+        </>
+      ) : (
+        <>
+          <div className="text-center">
+            <h2
+              className={
+                compact
+                  ? "text-2xl font-black tracking-tight text-[#111827] uppercase sm:text-[26px]"
+                  : "text-2xl font-black tracking-tight text-[#111827] uppercase sm:text-3xl"
+              }
+            >
+              YOUR DETAILS
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-xs text-xs font-semibold leading-relaxed text-[#374151] sm:text-sm">
+              Save your name &amp; delivery address for quick checkout.
+            </p>
+          </div>
+
+          <form onSubmit={handleSaveDetails} className="mt-5 space-y-4">
+            {/* Verified Phone Pill */}
+            <div className="flex items-center justify-between rounded-xl border border-[#186139]/25 bg-[#EBF9E6] px-3.5 py-2.5 text-xs font-bold text-[#186139]">
+              <span>
+                {formatPhoneDisplay(verifiedUser?.phone || normalizedPhone)}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Verified
+              </span>
+            </div>
+
+            {/* Name */}
+            <div className="relative">
+              <label
+                htmlFor={`name-input-${recaptchaUid}`}
+                className="absolute -top-2.5 left-3.5 bg-white px-1.5 text-[11px] font-semibold text-[#186139]"
+              >
+                Full Name
+              </label>
+              <input
+                id={`name-input-${recaptchaUid}`}
+                type="text"
+                autoComplete="name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Enter your full name"
+                className="w-full rounded-xl border border-[#9CA3AF] bg-white px-3.5 py-3 text-sm font-semibold text-[#111827] outline-none transition placeholder:font-normal placeholder:text-[#9CA3AF] focus:border-[#186139]"
+              />
+            </div>
+
+            {/* Delivery Address + GPS Detect */}
+            <div>
+              <div className="relative">
+                <label
+                  htmlFor={`address-input-${recaptchaUid}`}
+                  className="absolute -top-2.5 left-3.5 bg-white px-1.5 text-[11px] font-semibold text-[#186139]"
+                >
+                  Delivery Address
+                </label>
+                <input
+                  id={`address-input-${recaptchaUid}`}
+                  type="text"
+                  autoComplete="street-address"
+                  value={customerAddress}
+                  onChange={(e) => setCustomerAddress(e.target.value)}
+                  placeholder="House, street, sector / area"
+                  className="w-full rounded-xl border border-[#9CA3AF] bg-white py-3 pl-3.5 pr-28 text-sm font-medium text-[#111827] outline-none transition placeholder:font-normal placeholder:text-[#9CA3AF] focus:border-[#186139]"
+                />
+                <button
+                  type="button"
+                  onClick={handleDetectLocation}
+                  disabled={isDetectingLoc}
+                  className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-lg bg-[#EBF9E6] px-2.5 py-1.5 text-[11px] font-bold text-[#186139] transition hover:bg-[#d8f3cf] disabled:opacity-60"
+                >
+                  {isDetectingLoc ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <LocateFixed className="h-3.5 w-3.5" />
+                  )}
+                  <span>GPS</span>
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-[#D32F2F]">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSavingDetails}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#186139] text-sm font-black tracking-wider text-white uppercase shadow-sm transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
+            >
+              {isSavingDetails ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>SAVING...</span>
+                </>
+              ) : (
+                <span>SAVE &amp; CONTINUE</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onSuccess?.(verifiedUser!)}
+              disabled={isSavingDetails}
+              className="w-full text-center text-xs font-semibold text-[#6B7280] hover:text-[#186139] hover:underline"
+            >
+              Skip for now
+            </button>
           </form>
         </>
       )}

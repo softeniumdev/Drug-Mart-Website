@@ -154,8 +154,12 @@ export default function CheckoutPage() {
 
   async function handlePlaceOrder(e: React.FormEvent) {
     e.preventDefault();
+    if (!token) {
+      setError("Please verify your phone number above to place your order.");
+      return;
+    }
     if (!customerName.trim()) {
-      setError("Please enter your full name.");
+      setError("Please enter your full name before placing the order.");
       return;
     }
     const effectivePhone = (token && user?.phone ? user.phone : customerPhone).trim();
@@ -283,8 +287,8 @@ export default function CheckoutPage() {
           <div className="rounded-[22px] border-2 border-[#186139]/25 bg-white p-5 shadow-[0_4px_16px_rgba(24,97,57,0.06)] sm:p-6">
             <PhoneAuthPanel
               compact
-              title="Verify Phone Number to Place Order"
-              subtitle="Enter your mobile number for a quick 6-digit SMS code. The same verified number will be used for order updates & rider delivery."
+              title="WELCOME!"
+              subtitle="Sign in to your Drug Mart account for online delivery."
               onSuccess={(verifiedUser) => {
                 if (verifiedUser.phone) {
                   setCustomerPhone(verifiedUser.phone);
@@ -292,6 +296,13 @@ export default function CheckoutPage() {
                 if (verifiedUser.name && verifiedUser.name !== "Customer") {
                   setCustomerName(verifiedUser.name);
                 }
+                const latestLoc = useLocationStore.getState();
+                if (latestLoc.address) {
+                  setAddress(latestLoc.address);
+                  setDeliveryLat(latestLoc.latitude);
+                  setDeliveryLng(latestLoc.longitude);
+                }
+                void loadSavedAddresses();
               }}
             />
           </div>

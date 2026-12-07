@@ -76,8 +76,8 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link href={ROUTES.profile} className="hover:text-[#186139]">
-                My Account
+              <Link href={ROUTES.orders} className="hover:text-[#186139]">
+                My Orders
               </Link>
             </li>
           </ul>

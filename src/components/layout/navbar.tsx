@@ -35,7 +35,6 @@ const NAV_ITEMS = [
     icon: "/icons/prescription.svg",
   },
   { label: "Orders", href: ROUTES.orders, icon: "/icons/orders.svg" },
-  { label: "Profile", href: ROUTES.profile, icon: "/icons/user.svg" },
 ] as const;
 
 export function Navbar() {
@@ -285,13 +284,6 @@ export function Navbar() {
                   </p>
                 </div>
                 <Link
-                  href={ROUTES.profile}
-                  onClick={() => setAuthMenuOpen(false)}
-                  className="block px-4 py-2 text-sm font-medium hover:bg-[#EBF9E6] hover:text-[#186139]"
-                >
-                  My Profile
-                </Link>
-                <Link
                   href={ROUTES.orders}
                   onClick={() => setAuthMenuOpen(false)}
                   className="block px-4 py-2 text-sm font-medium hover:bg-[#EBF9E6] hover:text-[#186139]"
@@ -481,13 +473,13 @@ export function Navbar() {
               {user ? (
                 <>
                   <Link
-                    href={ROUTES.profile}
+                    href={ROUTES.orders}
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex-1 rounded-xl bg-[#EBF9E6] py-2.5 text-center text-sm font-bold text-[#186139]"
                   >
                     {user.name && user.name !== "Customer"
-                      ? user.name
-                      : formatPhoneDisplay(user.phone) || "My Account"}
+                      ? `${user.name} · Orders`
+                      : "My Orders"}
                   </Link>
                   <button
                     type="button"
