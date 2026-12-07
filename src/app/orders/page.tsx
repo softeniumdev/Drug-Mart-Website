@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RefreshCw, X } from "lucide-react";
+import { PhoneAuthPanel } from "@/components/auth/phone-auth-panel";
 import { useAuthStore } from "@/stores/auth-store";
 import { fetchMyOrders, trackOrder } from "@/services/api/orders";
 import type { OrderDto } from "@/models/order.model";
@@ -110,24 +111,11 @@ export default function OrdersPage() {
 
         {/* Unauthenticated State */}
         {!token ? (
-          <div className="flex flex-col items-center justify-center rounded-[24px] bg-white px-6 py-16 text-center shadow-[0_2px_9px_rgba(224,224,224,0.3)]">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#EBF9E6]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/drawer-orders.svg" alt="" className="h-9 w-9" />
-            </div>
-            <h2 className="mt-5 text-xl font-bold text-[#212121]">
-              Login to View Order History
-            </h2>
-            <p className="mt-1.5 max-w-sm text-sm text-[#666666]">
-              Sign in to see your placed orders, live delivery status, and order
-              invoices.
-            </p>
-            <Link
-              href={ROUTES.login}
-              className="mt-6 rounded-full bg-[#186139] px-7 py-3 text-sm font-bold text-white transition hover:opacity-95"
-            >
-              Login / Register
-            </Link>
+          <div className="mx-auto max-w-md rounded-[24px] bg-white p-6 shadow-[0_2px_9px_rgba(224,224,224,0.3)] sm:p-8">
+            <PhoneAuthPanel
+              title="Verify Phone to View Orders"
+              subtitle="Enter your mobile number for a 6-digit SMS code to view your order history and live delivery tracking."
+            />
           </div>
         ) : isLoading ? (
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">

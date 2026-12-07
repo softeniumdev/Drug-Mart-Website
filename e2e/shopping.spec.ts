@@ -32,12 +32,13 @@ test.describe("shopping smoke", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("adding to cart while logged out asks to log in", async ({ page }) => {
+  test("adding to cart while logged out asks to verify phone", async ({ page }) => {
     await page.goto("/products");
     const addButton = page.getByRole("button", { name: "Add to cart" }).and(page.locator(":not([disabled])")).first();
     await expect(addButton).toBeVisible();
     await addButton.click();
-    await expect(page.getByRole("heading", { name: "Login Required" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Verify Phone Number/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Send 6-Digit Code/i })).toBeVisible();
   });
 
   test("empty cart shows a way back to shopping", async ({ page }) => {
@@ -46,10 +47,11 @@ test.describe("shopping smoke", () => {
     await expect(page.getByRole("link", { name: /Browse Categories/i })).toBeVisible();
   });
 
-  test("login page renders the sign-in form", async ({ page }) => {
+  test("login page renders phone verification form without Google login", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: /Welcome Back/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Google/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Quick Phone Sign-In/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Send 6-Digit Code/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Google/i })).toHaveCount(0);
   });
 
   test("keyboard focus is visible on interactive elements", async ({ page }) => {

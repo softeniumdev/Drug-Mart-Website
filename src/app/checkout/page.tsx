@@ -3,18 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, LocateFixed, Plus } from "lucide-react";
+import { Check, Loader2, LocateFixed, Plus, ShieldCheck } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLocationStore } from "@/stores/location-store";
+import { updateProfile } from "@/services/api/auth";
 import { createOrder } from "@/services/api/orders";
 import {
   fetchUserAddresses,
   setDefaultUserAddress,
 } from "@/services/api/addresses";
 import type { AddressDto } from "@/models/address.model";
+import { PhoneAuthPanel } from "@/components/auth/phone-auth-panel";
 import { AddressModal } from "@/components/layout/address-modal";
 import { formatPKR, ROUTES } from "@/lib/constants";
+import { formatPhoneDisplay } from "@/lib/phone";
 import { BRAND_COLORS } from "@/lib/theme";
 
 export default function CheckoutPage() {
@@ -23,6 +26,7 @@ export default function CheckoutPage() {
   const clearCart = useCartStore((s) => s.clearCart);
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
+  const updateUser = useAuthStore((s) => s.updateUser);
 
   const savedLocationAddress = useLocationStore((s) => s.address);
   const savedLat = useLocationStore((s) => s.latitude);
@@ -33,7 +37,9 @@ export default function CheckoutPage() {
   );
   const setLocation = useLocationStore((s) => s.setLocation);
 
-  const [customerName, setCustomerName] = useState(user?.name || "");
+  const [customerName, setCustomerName] = useState(
+    user?.name && user.name !== "Customer" ? user.name : ""
+  );
   const [customerPhone, setCustomerPhone] = useState(user?.phone || "");
   const [address, setAddress] = useState(savedLocationAddress || "");
   const [deliveryLat, setDeliveryLat] = useState<number | null>(savedLat);
@@ -50,8 +56,12 @@ export default function CheckoutPage() {
   const [placedOrderCode, setPlacedOrderCode] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user?.name && !customerName) setCustomerName(user.name);
-    if (user?.phone && !customerPhone) setCustomerPhone(user.phone);
+    if (user?.name && user.name !== "Customer" && !customerName) {
+      setCustomerName(user.name);
+    }
+    if (user?.phone && !customerPhone) {
+      setCustomerPhone(user.phone);
+    }
   }, [user, customerName, customerPhone]);
 
   useEffect(() => {
@@ -148,7 +158,8 @@ export default function CheckoutPage() {
       setError("Please enter your full name.");
       return;
     }
-    if (!customerPhone.trim()) {
+    const effectivePhone = (token && user?.phone ? user.phone : customerPhone).trim();
+    if (!effectivePhone) {
       setError("Please enter your phone number.");
       return;
     }
@@ -164,7 +175,7 @@ export default function CheckoutPage() {
         customer_id: user?.id,
         customer_name: customerName.trim(),
         customer_email: user?.email || undefined,
-        customer_phone: customerPhone.trim(),
+        customer_phone: effectivePhone,
         items: items.map((item) => ({
           product_id: item.productId,
           name: item.name,
@@ -179,13 +190,22 @@ export default function CheckoutPage() {
         notes: notes.trim() || undefined,
       });
       const code = res.order?.orderCode || res.order?.id || "Confirmed";
+      if (user && (!user.name || user.name === "Customer") && customerName.trim()) {
+        void updateProfile({ name: customerName.trim() })
+          .then((profileRes) => {
+            if (profileRes.success && profileRes.user) {
+              updateUser(profileRes.user);
+            }
+          })
+          .catch(() => undefined);
+      }
       setPlacedOrderCode(code);
       clearCart();
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Could not place order. Please ensure you are logged in."
+          : "Could not place order. Please verify your phone number first."
       );
     } finally {
       setIsSubmitting(false);
@@ -260,16 +280,20 @@ export default function CheckoutPage() {
         </div>
 
         {!token && !user && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#186139]/20 bg-[#EBF9E6] px-5 py-3.5 text-sm text-[#186139]">
-            <span className="font-semibold">
-              Please login to place your order and access your saved addresses.
-            </span>
-            <Link
-              href={`${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.checkout)}`}
-              className="rounded-full bg-[#186139] px-5 py-1.5 text-xs font-bold text-white"
-            >
-              Login
-            </Link>
+          <div className="rounded-[22px] border-2 border-[#186139]/25 bg-white p-5 shadow-[0_4px_16px_rgba(24,97,57,0.06)] sm:p-6">
+            <PhoneAuthPanel
+              compact
+              title="Verify Phone Number to Place Order"
+              subtitle="Enter your mobile number for a quick 6-digit SMS code. The same verified number will be used for order updates & rider delivery."
+              onSuccess={(verifiedUser) => {
+                if (verifiedUser.phone) {
+                  setCustomerPhone(verifiedUser.phone);
+                }
+                if (verifiedUser.name && verifiedUser.name !== "Customer") {
+                  setCustomerName(verifiedUser.name);
+                }
+              }}
+            />
           </div>
         )}
 
@@ -301,15 +325,32 @@ export default function CheckoutPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#212121]">
-                    Phone Number <span className="text-[#D32F2F]">*</span>
-                  </label>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-[#212121]">
+                      Phone Number <span className="text-[#D32F2F]">*</span>
+                    </label>
+                    {token && user?.phone && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EBF9E6] px-2 py-0.5 text-[10px] font-bold text-[#186139]">
+                        <ShieldCheck className="h-3 w-3" />
+                        Verified
+                      </span>
+                    )}
+                  </div>
                   <input
                     type="tel"
-                    value={customerPhone}
+                    value={
+                      token && user?.phone
+                        ? formatPhoneDisplay(customerPhone || user.phone)
+                        : customerPhone
+                    }
                     onChange={(e) => setCustomerPhone(e.target.value)}
+                    readOnly={Boolean(token && user?.phone)}
                     placeholder="03XX-XXXXXXX"
-                    className="h-11 w-full rounded-[14px] border border-[#E7E7E7] bg-white px-3.5 text-sm font-medium text-[#212121] placeholder-[#CFCFCF] outline-none transition focus:border-[#186139]"
+                    className={`h-11 w-full rounded-[14px] border border-[#E7E7E7] px-3.5 text-sm font-medium outline-none transition ${
+                      token && user?.phone
+                        ? "bg-[#F8FAF8] text-[#186139] font-semibold"
+                        : "bg-white text-[#212121] placeholder-[#CFCFCF] focus:border-[#186139]"
+                    }`}
                     required
                   />
                 </div>

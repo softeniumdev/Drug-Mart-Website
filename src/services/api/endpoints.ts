@@ -8,6 +8,7 @@ export const API_ENDPOINTS = {
     signup: "/auth/signup",
     googleAuth: "/auth/google-auth",
     appleAuth: "/auth/apple-auth",
+    phoneAuth: "/auth/phone-auth",
     forgotPassword: "/auth/forgot-password",
     me: "/auth/me",
     profile: "/auth/profile",

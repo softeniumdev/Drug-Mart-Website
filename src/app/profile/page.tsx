@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut, Trash2, TriangleAlert } from "lucide-react";
+import { PhoneAuthPanel } from "@/components/auth/phone-auth-panel";
 import { deleteAccount, getMe, logout, updateProfile } from "@/services/api/auth";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { resolveMediaUrl, ROUTES } from "@/lib/constants";
+import { formatPhoneDisplay } from "@/lib/phone";
 import { BRAND_COLORS } from "@/lib/theme";
 
 export default function ProfilePage() {
@@ -184,23 +185,11 @@ export default function ProfilePage() {
         </div>
 
         {!token ? (
-          <div className="flex flex-col items-center justify-center rounded-[24px] bg-white px-6 py-16 text-center shadow-[0_2px_9px_rgba(224,224,224,0.3)]">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#EBF9E6]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/profile-edit.svg" alt="" className="h-9 w-9" />
-            </div>
-            <h2 className="mt-5 text-xl font-bold text-[#212121]">
-              Login to Manage Your Profile
-            </h2>
-            <p className="mt-1.5 max-w-sm text-sm text-[#666666]">
-              Sign in to update your name, phone number, and profile photo.
-            </p>
-            <Link
-              href={`${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.profile)}`}
-              className="mt-6 rounded-full bg-[#186139] px-7 py-3 text-sm font-bold text-white transition hover:opacity-95"
-            >
-              Login / Register
-            </Link>
+          <div className="mx-auto max-w-md rounded-[24px] bg-white p-6 shadow-[0_2px_9px_rgba(224,224,224,0.3)] sm:p-8">
+            <PhoneAuthPanel
+              title="Verify Phone Number"
+              subtitle="Sign in with your mobile number and a 6-digit SMS code to manage your profile and addresses."
+            />
           </div>
         ) : (
           <div className="space-y-5">
@@ -244,10 +233,12 @@ export default function ProfilePage() {
 
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-xl font-extrabold text-[#212121]">
-                  {user?.name || "Customer"}
+                  {user?.name && user.name !== "Customer"
+                    ? user.name
+                    : formatPhoneDisplay(user?.phone) || "Customer"}
                 </h2>
                 <p className="truncate text-sm font-medium text-[#666666]">
-                  {user?.email}
+                  {user?.email || formatPhoneDisplay(user?.phone)}
                 </p>
                 {user?.user_code && (
                   <span className="mt-2 inline-block rounded-full bg-[#EBF9E6] px-3 py-0.5 text-xs font-bold text-[#186139]">
@@ -303,17 +294,19 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#4B5563]">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  value={user?.email || ""}
-                  disabled
-                  className="w-full cursor-not-allowed rounded-2xl border border-[#E5E7EB] bg-[#F3F4F6] px-4 py-3 text-sm text-[#6B7280]"
-                />
-              </div>
+              {user?.email ? (
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#4B5563]">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={user.email}
+                    disabled
+                    className="w-full cursor-not-allowed rounded-2xl border border-[#E5E7EB] bg-[#F3F4F6] px-4 py-3 text-sm text-[#6B7280]"
+                  />
+                </div>
+              ) : null}
 
               {error && (
                 <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-[#D32F2F]">

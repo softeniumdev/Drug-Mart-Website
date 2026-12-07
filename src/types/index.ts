@@ -70,7 +70,7 @@ export interface User {
   id: string;
   user_code?: string;
   name: string;
-  email: string;
+  email?: string | null;
   phone?: string | null;
   photo_url?: string | null;
   role?: string;

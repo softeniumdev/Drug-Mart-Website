@@ -40,6 +40,13 @@ export async function appleAuthLogin(payload: SocialAuthPayload) {
   return api.post<AuthResponse>(API_ENDPOINTS.auth.appleAuth, payload);
 }
 
+export async function phoneAuthLogin(payload: {
+  id_token: string;
+  name?: string;
+}) {
+  return api.post<AuthResponse>(API_ENDPOINTS.auth.phoneAuth, payload);
+}
+
 export async function forgotPassword(email: string) {
   return api.post<{ success: boolean; message?: string }>(
     API_ENDPOINTS.auth.forgotPassword,

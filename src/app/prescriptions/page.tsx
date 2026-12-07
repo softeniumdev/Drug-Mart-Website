@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PhoneAuthPanel } from "@/components/auth/phone-auth-panel";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   fetchMyPrescriptions,
   uploadPrescription,
 } from "@/services/api/orders";
 import type { PrescriptionDto } from "@/models/prescription.model";
-import { ROUTES } from "@/lib/constants";
 import { BRAND_COLORS } from "@/lib/theme";
 
 interface SelectedFile {
@@ -168,16 +167,12 @@ export default function PrescriptionsPage() {
         {activeTab === "upload" ? (
           <form onSubmit={handleSubmit} className="space-y-6">
             {!token && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#186139]/25 bg-[#EBF9E6] px-4 py-3 text-sm text-[#186139]">
-                <span className="font-semibold">
-                  Please login to submit your prescription to a pharmacy branch.
-                </span>
-                <Link
-                  href={`${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.prescriptions)}`}
-                  className="rounded-full bg-[#186139] px-4 py-1.5 text-xs font-bold text-white"
-                >
-                  Login
-                </Link>
+              <div className="rounded-[22px] border-2 border-[#186139]/25 bg-white p-5 shadow-xs sm:p-6">
+                <PhoneAuthPanel
+                  compact
+                  title="Verify Phone to Submit Prescription"
+                  subtitle="Enter your mobile number for a 6-digit SMS code to submit your prescription to a pharmacy branch."
+                />
               </div>
             )}
 
@@ -333,16 +328,11 @@ export default function PrescriptionsPage() {
             </button>
           </form>
         ) : !token ? (
-          <div className="rounded-[24px] bg-white p-10 text-center shadow-xs">
-            <p className="text-base font-bold text-[#212121]">
-              Login to View Prescription History
-            </p>
-            <Link
-              href={ROUTES.login}
-              className="mt-4 inline-block rounded-full bg-[#186139] px-6 py-2.5 text-sm font-bold text-white"
-            >
-              Login / Register
-            </Link>
+          <div className="mx-auto max-w-md rounded-[24px] bg-white p-6 shadow-xs sm:p-8">
+            <PhoneAuthPanel
+              title="Verify Phone to View History"
+              subtitle="Enter your mobile number for a 6-digit SMS code to view your uploaded prescriptions."
+            />
           </div>
         ) : isLoadingHistory ? (
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">

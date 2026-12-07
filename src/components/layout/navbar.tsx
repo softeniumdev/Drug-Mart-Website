@@ -12,6 +12,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
+import { formatPhoneDisplay } from "@/lib/phone";
 import { TEXT_STYLES } from "@/lib/theme";
 import { fetchCategories } from "@/services/api/catalog";
 import { fetchUserAddresses } from "@/services/api/addresses";
@@ -273,10 +274,12 @@ export function Navbar() {
                   <>
                     <div className="border-b border-[#F2F2F2] px-4 py-2">
                       <p className="truncate text-xs font-bold text-[#186139]">
-                        {user.name}
+                        {user.name && user.name !== "Customer"
+                          ? user.name
+                          : formatPhoneDisplay(user.phone) || "Customer"}
                       </p>
                       <p className="truncate text-[11px] text-[#767A7D]">
-                        {user.email}
+                        {user.email || formatPhoneDisplay(user.phone)}
                       </p>
                     </div>
                     <Link
@@ -305,22 +308,13 @@ export function Navbar() {
                     </button>
                   </>
                 ) : (
-                  <>
-                    <Link
-                      href={ROUTES.login}
-                      onClick={() => setAuthMenuOpen(false)}
-                      className="block px-4 py-2 text-sm font-semibold hover:bg-[#EBF9E6] hover:text-[#186139]"
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      href={ROUTES.signup}
-                      onClick={() => setAuthMenuOpen(false)}
-                      className="block px-4 py-2 text-sm font-semibold text-[#186139] hover:bg-[#EBF9E6]"
-                    >
-                      Register
-                    </Link>
-                  </>
+                  <Link
+                    href={ROUTES.login}
+                    onClick={() => setAuthMenuOpen(false)}
+                    className="block px-4 py-2 text-sm font-semibold text-[#186139] hover:bg-[#EBF9E6]"
+                  >
+                    Verify Phone / Sign In
+                  </Link>
                 )}
               </div>
             )}
@@ -488,7 +482,9 @@ export function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex-1 rounded-xl bg-[#EBF9E6] py-2.5 text-center text-sm font-bold text-[#186139]"
                   >
-                    {user.name}
+                    {user.name && user.name !== "Customer"
+                      ? user.name
+                      : formatPhoneDisplay(user.phone) || "My Account"}
                   </Link>
                   <button
                     type="button"
@@ -502,22 +498,13 @@ export function Navbar() {
                   </button>
                 </>
               ) : (
-                <>
-                  <Link
-                    href={ROUTES.login}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 rounded-xl border border-[#186139] py-2.5 text-center text-sm font-bold text-[#186139]"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href={ROUTES.signup}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 rounded-xl bg-[#186139] py-2.5 text-center text-sm font-bold text-white"
-                  >
-                    Register
-                  </Link>
-                </>
+                <Link
+                  href={ROUTES.login}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 rounded-xl bg-[#186139] py-2.5 text-center text-sm font-bold text-white"
+                >
+                  Verify Phone / Sign In
+                </Link>
               )}
             </div>
           </nav>
