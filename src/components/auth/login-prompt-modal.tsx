@@ -4,7 +4,6 @@ import { Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { PhoneAuthPanel } from "@/components/auth/phone-auth-panel";
-import { BRAND_COLORS } from "@/lib/theme";
 
 interface LoginPromptModalProps {
   isOpen: boolean;
@@ -15,7 +14,7 @@ interface LoginPromptModalProps {
 function LoginPromptInner({
   isOpen,
   onClose,
-  message = "Verify your mobile number once to add items to your cart and place orders.",
+  message = "Sign in to your Drug Mart account for online delivery.",
 }: LoginPromptModalProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -27,7 +26,7 @@ function LoginPromptInner({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -35,8 +34,7 @@ function LoginPromptInner({
       }}
     >
       <div
-        className="relative w-full max-w-md rounded-[24px] border-2 bg-white p-6 shadow-2xl"
-        style={{ borderColor: BRAND_COLORS.primaryGreen }}
+        className="relative w-full max-w-[460px] rounded-[24px] bg-white px-7 pb-8 pt-10 shadow-2xl sm:px-10 sm:pb-10 sm:pt-12"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -46,13 +44,13 @@ function LoginPromptInner({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3.5 top-3.5 rounded-full p-1.5 text-[#666666] transition hover:bg-[#F4F4F4]"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-md bg-[#186139] text-white transition hover:opacity-90"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" strokeWidth={2.5} />
         </button>
 
         <PhoneAuthPanel
-          title="Verify Phone Number"
+          title="WELCOME!"
           subtitle={message}
           compact
           onSuccess={() => onClose()}

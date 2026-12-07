@@ -23,6 +23,7 @@ import {
   useLocationStore,
 } from "@/stores/location-store";
 import { AddressModal } from "@/components/layout/address-modal";
+import { LoginPromptModal } from "@/components/auth/login-prompt-modal";
 import type { CategoryModel } from "@/models/category.model";
 
 const NAV_ITEMS = [
@@ -44,6 +45,7 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [authMenuOpen, setAuthMenuOpen] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const [appNoticeOpen, setAppNoticeOpen] = useState(false);
   const [categories, setCategories] = useState<CategoryModel[]>([]);
@@ -225,18 +227,20 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Grouped Green Action Pill: Profile + Favorites + Cart */}
+          {/* Grouped Green Action Pill: (Profile when signed in) + Favorites + Cart */}
           <div className="relative flex items-center gap-3 rounded-xl bg-[#186139] px-3.5 py-2.5 text-white shadow-xs">
-            {/* Profile Icon / Auth Menu */}
-            <button
-              type="button"
-              onClick={() => setAuthMenuOpen((prev) => !prev)}
-              aria-label="Profile & Account"
-              className="relative flex items-center justify-center transition hover:opacity-85 cursor-pointer"
-              title={user ? user.name : "Login / Register"}
-            >
-              <UserIcon className="h-5 w-5" strokeWidth={2} />
-            </button>
+            {/* Profile Icon / Auth Menu (shown when authenticated) */}
+            {user && (
+              <button
+                type="button"
+                onClick={() => setAuthMenuOpen((prev) => !prev)}
+                aria-label="Profile & Account"
+                className="relative flex items-center justify-center transition hover:opacity-85 cursor-pointer"
+                title={user.name || "Account"}
+              >
+                <UserIcon className="h-5 w-5" strokeWidth={2} />
+              </button>
+            )}
 
             {/* Favorites Heart Icon */}
             <Link
@@ -264,61 +268,60 @@ export function Navbar() {
               )}
             </Link>
 
-            {/* Profile / Auth Dropdown */}
-            {authMenuOpen && (
+            {/* Profile Dropdown (authenticated users) */}
+            {authMenuOpen && user && (
               <div
                 onMouseLeave={() => setAuthMenuOpen(false)}
                 className="absolute right-0 top-full z-50 mt-2 w-48 rounded-2xl border border-[#EDEDED] bg-white py-2 text-[#212121] shadow-xl"
               >
-                {user ? (
-                  <>
-                    <div className="border-b border-[#F2F2F2] px-4 py-2">
-                      <p className="truncate text-xs font-bold text-[#186139]">
-                        {user.name && user.name !== "Customer"
-                          ? user.name
-                          : formatPhoneDisplay(user.phone) || "Customer"}
-                      </p>
-                      <p className="truncate text-[11px] text-[#767A7D]">
-                        {user.email || formatPhoneDisplay(user.phone)}
-                      </p>
-                    </div>
-                    <Link
-                      href={ROUTES.profile}
-                      onClick={() => setAuthMenuOpen(false)}
-                      className="block px-4 py-2 text-sm font-medium hover:bg-[#EBF9E6] hover:text-[#186139]"
-                    >
-                      My Profile
-                    </Link>
-                    <Link
-                      href={ROUTES.orders}
-                      onClick={() => setAuthMenuOpen(false)}
-                      className="block px-4 py-2 text-sm font-medium hover:bg-[#EBF9E6] hover:text-[#186139]"
-                    >
-                      My Orders
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        clearAuth();
-                        setAuthMenuOpen(false);
-                      }}
-                      className="block w-full px-4 py-2 text-left text-sm font-medium text-[#D32F2F] hover:bg-red-50"
-                    >
-                      Log Out
-                    </button>
-                  </>
-                ) : (
-                  <Link
-                    href={ROUTES.login}
-                    onClick={() => setAuthMenuOpen(false)}
-                    className="block px-4 py-2 text-sm font-semibold text-[#186139] hover:bg-[#EBF9E6]"
-                  >
-                    Verify Phone / Sign In
-                  </Link>
-                )}
+                <div className="border-b border-[#F2F2F2] px-4 py-2">
+                  <p className="truncate text-xs font-bold text-[#186139]">
+                    {user.name && user.name !== "Customer"
+                      ? user.name
+                      : formatPhoneDisplay(user.phone) || "Customer"}
+                  </p>
+                  <p className="truncate text-[11px] text-[#767A7D]">
+                    {user.email || formatPhoneDisplay(user.phone)}
+                  </p>
+                </div>
+                <Link
+                  href={ROUTES.profile}
+                  onClick={() => setAuthMenuOpen(false)}
+                  className="block px-4 py-2 text-sm font-medium hover:bg-[#EBF9E6] hover:text-[#186139]"
+                >
+                  My Profile
+                </Link>
+                <Link
+                  href={ROUTES.orders}
+                  onClick={() => setAuthMenuOpen(false)}
+                  className="block px-4 py-2 text-sm font-medium hover:bg-[#EBF9E6] hover:text-[#186139]"
+                >
+                  My Orders
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearAuth();
+                    setAuthMenuOpen(false);
+                  }}
+                  className="block w-full px-4 py-2 text-left text-sm font-medium text-[#D32F2F] hover:bg-red-50"
+                >
+                  Log Out
+                </button>
               </div>
             )}
           </div>
+
+          {/* Wide LOGIN Button (matches KFC-style header CTA when logged out) */}
+          {!user && !token && (
+            <button
+              type="button"
+              onClick={() => setLoginModalOpen(true)}
+              className="inline-flex h-10 items-center justify-center rounded-xl bg-[#186139] px-5 text-xs font-extrabold tracking-wider text-white uppercase shadow-xs transition hover:bg-[#145230] cursor-pointer sm:px-6"
+            >
+              LOGIN
+            </button>
+          )}
         </div>
       </div>
 
@@ -498,13 +501,16 @@ export function Navbar() {
                   </button>
                 </>
               ) : (
-                <Link
-                  href={ROUTES.login}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 rounded-xl bg-[#186139] py-2.5 text-center text-sm font-bold text-white"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setLoginModalOpen(true);
+                  }}
+                  className="flex-1 rounded-xl bg-[#186139] py-2.5 text-center text-sm font-extrabold tracking-wider text-white uppercase"
                 >
-                  Verify Phone / Sign In
-                </Link>
+                  LOGIN
+                </button>
               )}
             </div>
           </nav>
@@ -515,6 +521,12 @@ export function Navbar() {
       <AddressModal
         isOpen={locationModalOpen}
         onClose={() => setLocationModalOpen(false)}
+      />
+
+      {/* ── Phone OTP Login Modal ── */}
+      <LoginPromptModal
+        isOpen={loginModalOpen}
+        onClose={() => setLoginModalOpen(false)}
       />
     </header>
   );

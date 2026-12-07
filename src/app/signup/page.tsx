@@ -14,8 +14,8 @@ function SignupFormContent() {
     <div className="flex min-h-[calc(100vh-120px)] w-full items-center justify-center bg-[#FBFBFB] px-4 py-10">
       <div className="w-full max-w-md rounded-[28px] border border-[#F0F0F0] bg-white p-7 shadow-[0_6px_28px_rgba(0,0,0,0.04)] sm:p-9">
         <PhoneAuthPanel
-          title="Verify Your Mobile Number"
-          subtitle="Just enter your phone number — we will verify it with a 6-digit SMS code and use it for order delivery."
+          title="WELCOME!"
+          subtitle="Sign in to your Drug Mart account for online delivery."
           onSuccess={() => router.push(redirectTo)}
         />
       </div>

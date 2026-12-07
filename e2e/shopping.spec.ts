@@ -37,8 +37,8 @@ test.describe("shopping smoke", () => {
     const addButton = page.getByRole("button", { name: "Add to cart" }).and(page.locator(":not([disabled])")).first();
     await expect(addButton).toBeVisible();
     await addButton.click();
-    await expect(page.getByRole("heading", { name: /Verify Phone Number/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Send 6-Digit Code/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "WELCOME!" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /GET OTP/i })).toBeVisible();
   });
 
   test("empty cart shows a way back to shopping", async ({ page }) => {
@@ -47,27 +47,36 @@ test.describe("shopping smoke", () => {
     await expect(page.getByRole("link", { name: /Browse Categories/i })).toBeVisible();
   });
 
-  test("login page renders phone verification form without Google login", async ({ page }) => {
+  test("login button opens modal and validates PK phone number", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: /Quick Phone Sign-In/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "WELCOME!" })).toBeVisible();
+    await expect(page.getByText(/Sign in to your Drug Mart account for online delivery/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /Google/i })).toHaveCount(0);
 
-    const prefix = page.getByText("PK +92");
+    const prefix = page.getByText("+92 |");
     await expect(prefix).toBeVisible();
     const box = await prefix.boundingBox();
     expect(box?.height ?? 999).toBeLessThan(36);
 
-    const sendBtn = page.getByRole("button", { name: /Send 6-Digit Code/i });
+    const sendBtn = page.getByRole("button", { name: /GET OTP/i });
     await expect(sendBtn).toBeDisabled();
 
-    const phoneInput = page.getByPlaceholder("305 4294420");
+    const phoneInput = page.getByPlaceholder("3054294420");
     await phoneInput.fill("+923003856");
     await expect(sendBtn).toBeDisabled();
 
     await phoneInput.fill("+923054294420");
-    await expect(phoneInput).toHaveValue("305 4294420");
-    await expect(page.getByText(/Valid number: \+923054294420/)).toBeVisible();
+    await expect(phoneInput).toHaveValue("3054294420");
     await expect(sendBtn).toBeEnabled();
+  });
+
+  test("navbar LOGIN button opens overlay modal over website", async ({ page }) => {
+    await page.goto("/");
+    const loginBtn = page.getByRole("button", { name: "LOGIN", exact: true });
+    await expect(loginBtn).toBeVisible();
+    await loginBtn.click();
+    await expect(page.getByRole("heading", { name: "WELCOME!" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /GET OTP/i })).toBeDisabled();
   });
 
   test("keyboard focus is visible on interactive elements", async ({ page }) => {
