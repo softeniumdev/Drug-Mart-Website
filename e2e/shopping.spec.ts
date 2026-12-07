@@ -70,13 +70,24 @@ test.describe("shopping smoke", () => {
     await expect(sendBtn).toBeEnabled();
   });
 
-  test("navbar LOGIN button opens overlay modal over website", async ({ page }) => {
+  test("navbar LOGIN button opens overlay modal and submits GET OTP", async ({ page }) => {
     await page.goto("/");
     const loginBtn = page.getByRole("button", { name: "LOGIN", exact: true });
     await expect(loginBtn).toBeVisible();
     await loginBtn.click();
     await expect(page.getByRole("heading", { name: "WELCOME!" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /GET OTP/i })).toBeDisabled();
+    const sendBtn = page.getByRole("button", { name: /GET OTP/i });
+    await expect(sendBtn).toBeDisabled();
+
+    const phoneInput = page.getByPlaceholder("3001234567");
+    await phoneInput.fill("3001234567");
+    await expect(sendBtn).toBeEnabled();
+    await sendBtn.click();
+
+    // Verify submit handler actually ran (either transitioned to SENDING/VERIFICATION or showed a Firebase response)
+    await expect(
+      page.locator('button:has-text("SENDING..."), h2:has-text("VERIFICATION"), p.text-\\[\\#D32F2F\\]')
+    ).toBeVisible({ timeout: 10_000 });
   });
 
   test("keyboard focus is visible on interactive elements", async ({ page }) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { PhoneAuthPanel } from "@/components/auth/phone-auth-panel";
@@ -11,16 +11,18 @@ interface LoginPromptModalProps {
   message?: string;
 }
 
+const emptySubscribe = () => () => {};
+
 function LoginPromptInner({
   isOpen,
   onClose,
   message = "Sign in to your Drug Mart account for online delivery.",
 }: LoginPromptModalProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   if (!isOpen || !mounted) return null;
 
@@ -36,7 +38,6 @@ function LoginPromptInner({
       <div
         className="relative w-full max-w-[460px] rounded-[24px] bg-white px-7 pb-8 pt-10 shadow-2xl sm:px-10 sm:pb-10 sm:pt-12"
         onClick={(e) => {
-          e.preventDefault();
           e.stopPropagation();
         }}
       >
