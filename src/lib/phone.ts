@@ -3,8 +3,8 @@
  */
 
 /**
- * Normalizes Pakistani input formats (03054294420, 3054294420, 923054294420, +923054294420)
- * into E.164 format (+923054294420). Returns "" if not a valid 10-digit PK mobile number.
+ * Normalizes Pakistani input formats (03001234567, 3001234567, 923001234567, +923001234567)
+ * into E.164 format (+923001234567). Returns "" if not a valid 10-digit PK mobile number.
  */
 export function normalizePakistanPhone(raw: string): string {
   const cleaned = raw.trim().replace(/[\s\-().]/g, "");
@@ -19,7 +19,7 @@ export function normalizePakistanPhone(raw: string): string {
     return `+92${cleaned.slice(4)}`;
   }
 
-  // Strict Pakistani mobile E.164: +92 followed by 3 and 9 digits (+923054294420)
+  // Strict Pakistani mobile E.164: +92 followed by 3 and 9 digits (+923001234567)
   if (/^\+923\d{9}$/.test(cleaned)) {
     return cleaned;
   }
@@ -64,7 +64,7 @@ export function sanitizePkSubscriberInput(raw: string): string {
   return digits.slice(0, 10);
 }
 
-/** Formats 10 subscriber digits (3054294420) as "305 4294420" for readability. */
+/** Formats 10 subscriber digits (3001234567) as "300 1234567" for readability. */
 export function formatPkSubscriberDisplay(subscriberDigits: string): string {
   const digits = subscriberDigits.slice(0, 10);
   if (digits.length <= 3) return digits;

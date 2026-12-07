@@ -48,7 +48,7 @@ export function PhoneAuthPanel({
   const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Stores the 10-digit subscriber number after +92 (e.g. "3054294420")
+  // Stores the 10-digit subscriber number after +92 (e.g. "3001234567")
   const [subscriberDigits, setSubscriberDigits] = useState("");
   const [normalizedPhone, setNormalizedPhone] = useState("");
   const [otpDigits, setOtpDigits] = useState<string[]>(
@@ -131,7 +131,7 @@ export function PhoneAuthPanel({
     e.preventDefault();
     if (!e164Candidate) {
       setError(
-        "Please enter a valid 10-digit Pakistani mobile number (e.g. +923054294420)."
+        "Please enter a valid 10-digit Pakistani mobile number (e.g. +923001234567)."
       );
       return;
     }
@@ -266,7 +266,7 @@ export function PhoneAuthPanel({
                       );
                       if (error) setError(null);
                     }}
-                    placeholder="3054294420"
+                    placeholder="3001234567"
                     aria-invalid={startsInvalid}
                     className="min-w-0 flex-1 bg-transparent text-sm font-semibold tracking-wide text-[#111827] outline-none placeholder:font-normal placeholder:text-[#9CA3AF] sm:text-base"
                     required
@@ -276,7 +276,7 @@ export function PhoneAuthPanel({
 
               {startsInvalid ? (
                 <p className="mt-1.5 text-[11px] font-semibold text-[#D32F2F]">
-                  Pakistani mobile number must start with 3 (e.g. +923054294420).
+                  Pakistani mobile number must start with 3 (e.g. +923001234567).
                 </p>
               ) : subscriberDigits.length > 0 && !isPhoneValid ? (
                 <p className="mt-1.5 text-[11px] text-[#6B7280]">

@@ -61,12 +61,12 @@ test.describe("shopping smoke", () => {
     const sendBtn = page.getByRole("button", { name: /GET OTP/i });
     await expect(sendBtn).toBeDisabled();
 
-    const phoneInput = page.getByPlaceholder("3054294420");
+    const phoneInput = page.getByPlaceholder("3001234567");
     await phoneInput.fill("+923003856");
     await expect(sendBtn).toBeDisabled();
 
-    await phoneInput.fill("+923054294420");
-    await expect(phoneInput).toHaveValue("3054294420");
+    await phoneInput.fill("+923001234567");
+    await expect(phoneInput).toHaveValue("3001234567");
     await expect(sendBtn).toBeEnabled();
   });
 
