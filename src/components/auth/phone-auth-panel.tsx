@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Loader2, Phone, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Loader2, Phone, ShieldCheck, ArrowLeft, CheckCircle2 } from "lucide-react";
 import type { RecaptchaVerifier } from "firebase/auth";
 import {
   confirmPhoneOtp,
@@ -10,7 +10,12 @@ import {
   sendPhoneOtp,
   type PhoneConfirmation,
 } from "@/lib/firebase";
-import { formatPhoneDisplay, normalizePakistanPhone } from "@/lib/phone";
+import {
+  formatPhoneDisplay,
+  formatPkSubscriberDisplay,
+  normalizePakistanPhone,
+  sanitizePkSubscriberInput,
+} from "@/lib/phone";
 import { phoneAuthLogin } from "@/services/api/auth";
 import { useAuthStore } from "@/stores/auth-store";
 import { BRAND_COLORS } from "@/lib/theme";
@@ -36,7 +41,8 @@ export function PhoneAuthPanel({
   const recaptchaContainerId = `recaptcha-container-${recaptchaUid}`;
   const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
 
-  const [phoneInput, setPhoneInput] = useState("");
+  // Stores the 10-digit subscriber number after +92 (e.g. "3054294420")
+  const [subscriberDigits, setSubscriberDigits] = useState("");
   const [normalizedPhone, setNormalizedPhone] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [confirmation, setConfirmation] = useState<PhoneConfirmation | null>(
@@ -47,6 +53,15 @@ export function PhoneAuthPanel({
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const e164Candidate = normalizePakistanPhone(
+    subscriberDigits ? `+92${subscriberDigits}` : ""
+  );
+  const isPhoneValid = Boolean(e164Candidate);
+  const startsInvalid =
+    subscriberDigits.length > 0 &&
+    subscriberDigits !== "0" &&
+    !subscriberDigits.startsWith("3");
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -101,12 +116,11 @@ export function PhoneAuthPanel({
 
   async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
-    const e164 = normalizePakistanPhone(phoneInput);
-    if (!e164) {
-      setError("Please enter a valid mobile number (e.g. 0300 1234567).");
+    if (!e164Candidate) {
+      setError("Please enter a valid 10-digit Pakistani mobile number (e.g. +92 305 4294420).");
       return;
     }
-    await requestOtp(e164);
+    await requestOtp(e164Candidate);
   }
 
   async function handleVerifyOtp(e: React.FormEvent) {
@@ -162,8 +176,8 @@ export function PhoneAuthPanel({
         <p
           className={
             compact
-              ? "mt-1 text-xs text-[#666666] sm:text-sm"
-              : "mt-1.5 text-sm font-medium text-[#767A7D]"
+              ? "mt-1 text-xs leading-relaxed text-[#666666] sm:text-sm"
+              : "mt-1.5 text-sm font-medium leading-relaxed text-[#767A7D]"
           }
         >
           {subtitle}
@@ -173,34 +187,70 @@ export function PhoneAuthPanel({
       {step === "phone" ? (
         <form
           onSubmit={handleSendOtp}
-          className={compact ? "mt-4 space-y-3" : "mt-7 space-y-4"}
+          className={compact ? "mt-4 space-y-3" : "mt-6 space-y-4"}
         >
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#4B5563]">
-              Mobile Number
-            </label>
-            <div className="flex items-center overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] focus-within:border-[#186139] focus-within:bg-white">
-              <span className="border-r border-[#E5E7EB] bg-[#F3F4F6] px-3.5 py-3.5 text-sm font-bold text-[#186139]">
-                PK +92
+            <div className="mb-1.5 flex items-center justify-between">
+              <label
+                htmlFor={`phone-input-${recaptchaUid}`}
+                className="block text-xs font-bold uppercase tracking-wide text-[#4B5563]"
+              >
+                Mobile Number
+              </label>
+              <span className="text-[11px] font-semibold tabular-nums text-[#767A7D]">
+                {subscriberDigits === "0" ? 0 : subscriberDigits.length}/10 digits
+              </span>
+            </div>
+
+            <div
+              className={`flex items-stretch overflow-hidden rounded-2xl border bg-[#FAFAFA] transition focus-within:bg-white ${
+                startsInvalid
+                  ? "border-[#D32F2F] focus-within:border-[#D32F2F]"
+                  : isPhoneValid
+                  ? "border-[#186139] bg-white"
+                  : "border-[#E5E7EB] focus-within:border-[#186139]"
+              }`}
+            >
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-r border-[#E5E7EB] bg-[#F3F4F6] px-3.5 py-3.5 text-sm font-bold text-[#186139]">
+                <span aria-hidden="true">🇵🇰</span>
+                <span>PK +92</span>
               </span>
               <input
+                id={`phone-input-${recaptchaUid}`}
                 type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                value={phoneInput}
+                inputMode="numeric"
+                autoComplete="tel-national"
+                value={formatPkSubscriberDisplay(subscriberDigits)}
                 onChange={(e) => {
-                  setPhoneInput(e.target.value);
+                  const next = sanitizePkSubscriberInput(e.target.value);
+                  setSubscriberDigits(next);
                   if (error) setError(null);
                 }}
-                placeholder="0300 1234567"
-                className="w-full bg-transparent px-4 py-3.5 text-sm font-medium text-[#212121] outline-none placeholder:text-[#767A7D]"
+                placeholder="305 4294420"
+                aria-invalid={startsInvalid}
+                className="min-w-0 flex-1 bg-transparent px-3.5 py-3.5 text-base font-semibold tracking-wide text-[#212121] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-[#9CA3AF]"
                 required
               />
+              {isPhoneValid && (
+                <span className="flex shrink-0 items-center pr-3 text-[#186139]">
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
+              )}
             </div>
-            <p className="mt-1.5 text-[11px] text-[#767A7D]">
-              This verified number will be used for order updates &amp; rider
-              delivery.
-            </p>
+
+            {startsInvalid ? (
+              <p className="mt-1.5 text-[11px] font-semibold text-[#D32F2F]">
+                Pakistani mobile number must start with 3 (e.g. +92 305 4294420).
+              </p>
+            ) : isPhoneValid ? (
+              <p className="mt-1.5 text-[11px] font-semibold text-[#186139]">
+                Valid number: {e164Candidate} — used for order updates &amp; rider delivery.
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[11px] text-[#767A7D]">
+                Enter 10 digits after +92 (e.g. +92 305 4294420). Used for order delivery &amp; updates.
+              </p>
+            )}
           </div>
 
           {error && (
@@ -211,8 +261,8 @@ export function PhoneAuthPanel({
 
           <button
             type="submit"
-            disabled={isSending}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60 sm:h-13 sm:text-base"
+            disabled={isSending || !isPhoneValid}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45 sm:h-13 sm:text-base"
             style={{ backgroundColor: BRAND_COLORS.primaryGreen }}
           >
             {isSending ? (
@@ -228,7 +278,7 @@ export function PhoneAuthPanel({
       ) : (
         <form
           onSubmit={handleVerifyOtp}
-          className={compact ? "mt-4 space-y-3" : "mt-7 space-y-4"}
+          className={compact ? "mt-4 space-y-3" : "mt-6 space-y-4"}
         >
           <div className="flex items-center justify-between rounded-2xl bg-[#EBF9E6] px-4 py-2.5 text-xs font-semibold text-[#186139]">
             <span>
@@ -281,7 +331,7 @@ export function PhoneAuthPanel({
           <button
             type="submit"
             disabled={isVerifying || otpCode.length !== 6}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60 sm:h-13 sm:text-base"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45 sm:h-13 sm:text-base"
             style={{ backgroundColor: BRAND_COLORS.primaryGreen }}
           >
             {isVerifying ? (
