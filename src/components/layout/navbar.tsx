@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import QRCode from "react-qr-code";
 import {
   MapPin,
   ChevronRight,
@@ -216,11 +217,75 @@ export function Navbar() {
             {appNoticeOpen && (
               <div
                 onMouseLeave={() => setAppNoticeOpen(false)}
-                className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-[#EDEDED] bg-white p-3.5 text-xs text-[#212121] shadow-xl"
+                className="absolute right-0 top-full z-50 mt-2 w-[300px] rounded-2xl border border-[#E8EDE8] bg-white shadow-[0_12px_40px_rgba(24,97,57,0.14)] overflow-hidden"
+                style={{ animation: "dm-card-in 260ms cubic-bezier(.2,.9,.3,1.1) both" }}
               >
-                <p className="font-bold text-[#186139]">Drug Mart Mobile App</p>
-                <p className="mt-1 text-[#666666]">
-                  App store download link will be added here soon!
+                {/* Green header */}
+                <div className="bg-[#186139] px-4 py-3">
+                  <p className="text-sm font-extrabold text-white leading-tight">
+                    Download the Drug Mart App
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-white/75">
+                    Scan QR code or tap a store button
+                  </p>
+                </div>
+
+                {/* QR + badges */}
+                <div className="flex items-center gap-4 px-4 py-4">
+                  {/* QR code */}
+                  <div className="shrink-0 rounded-xl border border-[#E8EDE8] bg-white p-2 shadow-xs">
+                    <QRCode
+                      value="https://play.google.com/store/apps/details?id=com.drugmart.pharmacy"
+                      size={96}
+                      fgColor="#186139"
+                      bgColor="#ffffff"
+                      style={{ display: "block" }}
+                    />
+                  </div>
+
+                  {/* Store badges */}
+                  <div className="flex flex-col gap-2.5 min-w-0">
+                    <a
+                      href="https://play.google.com/store/apps/details?id=com.drugmart.pharmacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 rounded-xl bg-[#1B1B1B] px-3 py-2 transition hover:bg-[#333]"
+                    >
+                      {/* Google Play icon */}
+                      <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none">
+                        <path d="M3.18 1.07A1 1 0 0 0 2 2v20a1 1 0 0 0 1.52.86l17-10a1 1 0 0 0 0-1.72l-17-10A1 1 0 0 0 3.18 1.07Z" fill="#34A853"/>
+                        <path d="M2 22V12L13.09 12z" fill="#FBBC05"/>
+                        <path d="M2 2v10L13.09 12z" fill="#EA4335"/>
+                        <path d="M13.09 12 3.52 23.14A1 1 0 0 0 4 23l16-9.4z" fill="#4285F4"/>
+                        <path d="M13.09 12 20 2.6 4 1a1 1 0 0 0-.48.14z" fill="#34A853"/>
+                      </svg>
+                      <div>
+                        <p className="text-[9px] font-medium text-white/70 leading-none">GET IT ON</p>
+                        <p className="text-[13px] font-bold text-white leading-tight">Google Play</p>
+                      </div>
+                    </a>
+
+                    <a
+                      href="#"
+                      className="flex items-center gap-2 rounded-xl bg-[#1B1B1B] px-3 py-2 opacity-50 cursor-not-allowed"
+                      onClick={(e) => e.preventDefault()}
+                      title="Coming soon"
+                    >
+                      {/* Apple icon */}
+                      <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="white">
+                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                      </svg>
+                      <div>
+                        <p className="text-[9px] font-medium text-white/70 leading-none">DOWNLOAD ON THE</p>
+                        <p className="text-[13px] font-bold text-white leading-tight">App Store</p>
+                      </div>
+                    </a>
+                  </div>
+                </div>
+
+                {/* footer note */}
+                <p className="border-t border-[#F0F4F0] px-4 py-2.5 text-[10px] text-[#8F9A8F]">
+                  App Store version coming soon
                 </p>
               </div>
             )}
