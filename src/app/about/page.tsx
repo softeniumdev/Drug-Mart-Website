@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   BadgeCheck,
   ClipboardCheck,
   ShieldCheck,
   Truck,
 } from "lucide-react";
-import { CONTACT_INFO, ROUTES, SITE_NAME } from "@/lib/constants";
+import { ROUTES, SITE_NAME } from "@/lib/constants";
+import { getContactInfo } from "@/lib/contact-info";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -51,7 +53,11 @@ export default function AboutPage() {
               Your neighbourhood pharmacy, now online.
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-[#555555] sm:text-base">
-              {SITE_NAME} serves families from {CONTACT_INFO.address} We bring
+              {SITE_NAME} serves families from{" "}
+              <Suspense fallback="Rawalpindi.">
+                <StoreAddress />
+              </Suspense>{" "}
+              We bring
               the same care you get at our counter to your phone and laptop:
               browse medicines, upload a prescription, and get your order
               delivered.
@@ -122,4 +128,9 @@ export default function AboutPage() {
       </div>
     </div>
   );
+}
+
+async function StoreAddress() {
+  const { address } = await getContactInfo();
+  return <>{address}</>;
 }

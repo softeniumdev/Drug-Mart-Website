@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Mail, MapPin, Phone, User } from "lucide-react";
-import { CONTACT_INFO, PRIVACY_POLICY_URL, ROUTES } from "@/lib/constants";
+import { PRIVACY_POLICY_URL, ROUTES } from "@/lib/constants";
+import { getContactInfo } from "@/lib/contact-info";
 
 export function Footer() {
   return (
@@ -87,39 +89,9 @@ export function Footer() {
           <h4 className="text-sm font-bold uppercase tracking-wider text-[#212121]">
             Contact Us
           </h4>
-          <ul className="mt-3 space-y-2.5 text-sm text-[#767A7D]">
-            <li className="flex items-center gap-2 font-semibold text-[#212121]">
-              <User className="h-4 w-4 shrink-0 text-[#186139]" />
-              <span>{CONTACT_INFO.ceo}</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#186139]" />
-              <span>{CONTACT_INFO.address}</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 shrink-0 text-[#186139]" />
-              <div className="flex flex-col">
-                {CONTACT_INFO.phones.map((p) => (
-                  <a
-                    key={p.tel}
-                    href={`tel:${p.tel}`}
-                    className="hover:text-[#186139] hover:underline"
-                  >
-                    {p.display}
-                  </a>
-                ))}
-              </div>
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4 shrink-0 text-[#186139]" />
-              <a
-                href={`mailto:${CONTACT_INFO.email}`}
-                className="break-all hover:text-[#186139] hover:underline"
-              >
-                {CONTACT_INFO.email}
-              </a>
-            </li>
-          </ul>
+          <Suspense fallback={<div className="mt-3 h-32 animate-pulse rounded-xl bg-[#F4F4F4]" />}>
+            <FooterContactList />
+          </Suspense>
         </div>
       </div>
 
@@ -127,5 +99,47 @@ export function Footer() {
         © 2026 Drug Mart. All rights reserved.
       </div>
     </footer>
+  );
+}
+
+/** Contact details from the Super Admin's General App Settings. */
+async function FooterContactList() {
+  const CONTACT_INFO = await getContactInfo();
+  return (
+    <ul className="mt-3 space-y-2.5 text-sm text-[#767A7D]">
+      {CONTACT_INFO.ceo && (
+        <li className="flex items-center gap-2 font-semibold text-[#212121]">
+          <User className="h-4 w-4 shrink-0 text-[#186139]" />
+          <span>{CONTACT_INFO.ceo}</span>
+        </li>
+      )}
+      <li className="flex items-start gap-2">
+        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#186139]" />
+        <span>{CONTACT_INFO.address}</span>
+      </li>
+      <li className="flex items-center gap-2">
+        <Phone className="h-4 w-4 shrink-0 text-[#186139]" />
+        <div className="flex flex-col">
+          {CONTACT_INFO.phones.map((p) => (
+            <a
+              key={p.tel}
+              href={`tel:${p.tel}`}
+              className="hover:text-[#186139] hover:underline"
+            >
+              {p.display}
+            </a>
+          ))}
+        </div>
+      </li>
+      <li className="flex items-center gap-2">
+        <Mail className="h-4 w-4 shrink-0 text-[#186139]" />
+        <a
+          href={`mailto:${CONTACT_INFO.email}`}
+          className="break-all hover:text-[#186139] hover:underline"
+        >
+          {CONTACT_INFO.email}
+        </a>
+      </li>
+    </ul>
   );
 }

@@ -15,7 +15,11 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Drug Mart";
 
-export const CONTACT_INFO = {
+/**
+ * Last known contact details. Only used when the backend is unreachable;
+ * the live values come from `getContactInfo()` (Super Admin settings).
+ */
+export const FALLBACK_CONTACT_INFO = {
   ceo: "M. Basit Ali (C.E.O)",
   address:
     "Shaheen Center, Ground Floor, Bostan Khan Road Chaklala Scheme-III Rwp.",
